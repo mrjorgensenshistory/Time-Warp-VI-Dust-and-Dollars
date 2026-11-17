@@ -58,6 +58,15 @@ PHOTOS = {
     "dol_guard": T + "fsa/8c28000/8c28600/8c28663v.jpg",
     "dol_machinegun": T + "fsa/8c28000/8c28600/8c28664v.jpg",
     "dol_assembly": T + "fsa/8b01000/8b01800/8b01819v.jpg",
+    # Cobb — Rothstein Alabama Apr 1937; Evans Alabama 1936; Lange 1936
+    "cob_plowing": T + "fsa/8b36000/8b36000/8b36026v.jpg",
+    "cob_coop": T + "fsa/8b36000/8b36000/8b36021v.jpg",
+    "cob_dogrun": T + "fsa/8b36000/8b36000/8b36019v.jpg",
+    "cob_cabin": T + "fsa/8b36000/8b36000/8b36025v.jpg",
+    "cob_picking": T + "fsa/8a44000/8a44600/8a44695v.jpg",
+    "cob_hoe": T + "fsa/8b29000/8b29500/8b29581v.jpg",
+    "cob_store": T + "fsa/8c52000/8c52400/8c52410v.jpg",
+    "cob_courthouse": T + "fsa/8c52000/8c52900/8c52931v.jpg",
     # Social Security Administration history archive (U.S. government work)
     "per_signing": "https://www.ssa.gov/history/pics/FinalFDR%20Signing3.jpg",
 }

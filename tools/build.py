@@ -96,6 +96,14 @@ CREDITS = {
     "dol_guard": "Sheldon Dick, National Guardsman overlooking Chevrolet plants No. 9 and No. 4, Flint, February 1937. Library of Congress.",
     "dol_machinegun": "Sheldon Dick, National Guard machine gun overlooking Chevrolet No. 9 and No. 4, Flint, 1937. Library of Congress.",
     "dol_assembly": "Alfred T. Palmer, Detroit assembly line, February 1942. Library of Congress, OWI.",
+    "cob_plowing": "Arthur Rothstein, sharecropper plowing, Montgomery County, Alabama, April 1937. Library of Congress, FSA/OWI.",
+    "cob_coop": "Arthur Rothstein, tenant farmers plowing cooperatively, Macon County, Alabama, April 1937. Library of Congress.",
+    "cob_dogrun": "Arthur Rothstein, a tenant farmer's house, Montgomery County, Alabama, April 1937. Library of Congress.",
+    "cob_cabin": "Arthur Rothstein, tenant farmer in his cabin, Macon County, Alabama, April 1937. Library of Congress.",
+    "cob_picking": "Walker Evans, picking cotton, Hale County, Alabama, 1936. Library of Congress.",
+    "cob_hoe": "Dorothea Lange, hoe culture, near Birmingham, Alabama, July 1936. Library of Congress.",
+    "cob_store": "Walker Evans, country store near Moundville, Alabama, 1936. Library of Congress.",
+    "cob_courthouse": "Walker Evans, main street and courthouse, Greensboro, Alabama, August 1936. Library of Congress.",
     "per_signing": "Franklin Roosevelt signs the Social Security Act, August 14, 1935; Perkins stands behind him. Social Security Administration History Archives.",
 }
 
