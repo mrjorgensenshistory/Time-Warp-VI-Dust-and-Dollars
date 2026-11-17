@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Warp VI — Walter Waters</title>
+<style>
+@font-face { font-family:'Bangers'; src:url(assets/Bangers.ttf) format('truetype'); font-display:swap; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New Roman', serif; overflow:hidden; height:100vh; width:100vw; }
+
+/* ---------- shared timeline bar ---------- */
+#timeline { position:fixed; top:0; left:0; width:100vw; height:13vh; z-index:50;
+  background:linear-gradient(#141008, #0b0905); border-bottom:2px solid #3a2d14; }
+.tl-wrap { position:relative; height:100%; padding:0.9vh 2vw 0.6vh 11vw; }
+.tl-years { position:absolute; left:11vw; right:2vw; top:0.6vh; height:1.6vh; }
+.tl-year { position:absolute; transform:translateX(-50%); font-family:'Bangers', Impact, sans-serif; letter-spacing:1px;
+  font-size:clamp(.55rem, 1.25vh, .85rem); color:#8a7748; }
+.tl-year.hot { color:#E8B547; }
+.tl-lanes { position:absolute; left:11vw; right:2vw; top:2.6vh; bottom:0.5vh; display:flex; flex-direction:column; justify-content:space-between; }
+.tl-lane { position:relative; height:1.5vh; }
+.tl-lane .nm { position:absolute; right:calc(100% + 0.8vw); top:50%; transform:translateY(-50%); white-space:nowrap; text-align:right;
+  font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; font-size:clamp(.6rem, 1.45vh, .9rem); color:#8c7a52; opacity:.9; }
+.tl-lane.me .nm { color:var(--c); opacity:1; text-shadow:0 0 8px var(--c); }
+.tl-lane .ln { position:absolute; left:0; right:0; top:50%; height:2px; background:#2b2213; transform:translateY(-50%); }
+.tl-lane .fill { position:absolute; left:0; top:50%; height:2px; width:0; background:var(--c); transform:translateY(-50%); opacity:.75; transition:width .8s ease; }
+.tl-ev { position:absolute; top:50%; width:1.1vh; height:1.1vh; border-radius:50%; transform:translate(-50%,-50%);
+  background:#2b2213; border:1px solid #4a3b1b; transition:all .5s ease; }
+.tl-ev.lit { background:var(--c); border-color:#fff3d0; box-shadow:0 0 7px var(--c); }
+.tl-ev.lit.fresh { animation:pop .9s ease; }
+.tl-all { position:absolute; top:-0.3vh; bottom:-0.3vh; width:2px; background:#2b2213; transform:translateX(-50%); transition:background .5s; }
+.tl-all.lit { background:#E8B547; box-shadow:0 0 6px #E8B547; }
+.tl-me { position:absolute; top:50%; width:1.7vh; height:1.7vh; border-radius:50%; transform:translate(-50%,-50%);
+  background:var(--c); border:2px solid #fff6dd; box-shadow:0 0 12px var(--c), 0 0 24px var(--c); z-index:3; transition:left .8s ease; }
+@keyframes pop { 0%{transform:translate(-50%,-50%) scale(1)} 40%{transform:translate(-50%,-50%) scale(2.1)} 100%{transform:translate(-50%,-50%) scale(1)} }
+#tl-toast { position:fixed; top:13.6vh; right:1.5vw; z-index:60; max-width:36vw; background:rgba(12,9,4,.92); border:1px solid #6b5728; border-left:5px solid var(--tc,#E8B547);
+  border-radius:6px; padding:1vh 1.2vw; font-size:clamp(.7rem,1.5vh,.95rem); line-height:1.35; color:#f1e8d2; opacity:0; transform:translateY(-8px); transition:opacity .4s, transform .4s; pointer-events:none; }
+#tl-toast.show { opacity:1; transform:translateY(0); }
+#tl-toast b { font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; color:var(--tc,#E8B547); font-weight:normal; }
+
+/* ---------- slides ---------- */
+#game { position:fixed; top:13vh; left:0; width:100vw; height:87vh; overflow:hidden; }
+.slide { display:none; position:absolute; inset:0; opacity:0; transition:opacity .6s ease; }
+.slide.active { display:flex; flex-direction:column; opacity:1; }
+.slide-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; filter:sepia(.25) contrast(1.05); }
+.slide-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,6,3,.82) 0%, rgba(8,6,3,.55) 55%, rgba(8,6,3,.35) 100%); }
+.slide-content { position:relative; z-index:1; padding:2.4vh 3vw; flex:1; display:flex; flex-direction:column; max-width:100%; }
+.slide-date { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; color:#E8B547; font-size:clamp(.8rem,2vh,1.15rem); margin-bottom:.4vh; opacity:.9; }
+.slide-title { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.4rem,4.2vh,2.6rem); line-height:1.05; margin-bottom:1.2vh; color:#fff4dc; text-shadow:2px 2px 0 #000, 0 0 18px rgba(0,0,0,.8); }
+.text-box { max-width:56%; font-size:clamp(.82rem,2.05vh,1.12rem); line-height:1.5; color:#f3ead6; text-shadow:0 1px 3px #000, 0 0 10px #000; }
+.text-line { margin-bottom:.75em; }
+.text-line i { color:#f6d990; }
+.reveal-hidden { opacity:0 !important; transform:translateY(8px); transition:opacity .45s ease, transform .45s ease; }
+.reveal-hidden.revealed { opacity:1 !important; transform:translateY(0); }
+.photo { position:absolute; right:2.5vw; top:3vh; max-width:38vw; max-height:62vh; z-index:2; text-align:right; }
+.photo img { max-width:100%; max-height:58vh; border:3px solid #3a2d14; box-shadow:0 8px 30px rgba(0,0,0,.7); filter:sepia(.15) contrast(1.04); display:inline-block; }
+.photo .cap { font-family:Arial, sans-serif; font-size:clamp(.55rem,1.3vh,.72rem); color:#9c8a5e; margin-top:.5vh; line-height:1.3; max-width:38vw; }
+.buttons { position:absolute; bottom:3vh; left:0; right:0; display:flex; justify-content:center; gap:1.4vw; z-index:3; padding:0 3vw; flex-wrap:wrap; }
+.btn { background:rgba(245,233,200,.9); color:#1b1408; border:2px solid #3a2d14; border-radius:6px; padding:1.4vh 2vw; font-family:'Bangers', Impact, sans-serif;
+  letter-spacing:1px; font-size:clamp(.8rem,2vh,1.1rem); cursor:pointer; min-width:12vw; max-width:30vw; text-align:center; line-height:1.15;
+  box-shadow:0 4px 0 #6b5728, 0 8px 18px rgba(0,0,0,.5); transition:transform .12s, box-shadow .12s; }
+.btn:hover { transform:translateY(-3px); box-shadow:0 7px 0 #6b5728, 0 12px 24px rgba(232,181,71,.3); background:#fff8e6; }
+.btn:active { transform:translateY(2px); box-shadow:0 2px 0 #6b5728; }
+.decision-slide .btn { min-width:18vw; padding:1.8vh 1.8vw; font-size:clamp(.78rem,1.9vh,1.02rem); }
+.decision-slide .slide-title { color:#E8B547; }
+
+/* intro */
+.intro-slide .text-box { max-width:60%; }
+.intro-slide .slide-title { font-size:clamp(2rem,6vh,3.6rem); color:#E8B547; }
+
+/* game over: plain card, no photo, no narrator */
+.gameover-slide .slide-bg { filter:none; }
+.gameover-slide .slide-content { align-items:center; justify-content:center; }
+.gameover-slide .slide-title { color:#ff6a4a; font-size:clamp(2rem,6vh,3.6rem); text-align:center; animation:shake .5s ease; }
+.gameover-slide .text-box { max-width:60%; text-align:center; background:rgba(0,0,0,.55); border:2px solid #5a2a1a; border-radius:8px; padding:2vh 2vw; font-family:'Courier New', monospace; color:#ffd9cc; }
+.gameover-slide .btn { border-color:#ff6a4a; color:#8a1f0e; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+/* reveal */
+.reveal-slide .slide-title { color:#E8B547; }
+.reveal-slide .text-box { max-width:58%; }
+
+/* review */
+.review-slide .slide-content { padding:1.6vh 3vw; }
+.review-slide .slide-title { color:#E8B547; font-size:clamp(1.4rem,4vh,2.4rem); margin-bottom:.6vh; }
+.rv-grid { display:grid; grid-template-columns:1fr 1fr; gap:2vw; flex:1; min-height:0; }
+.rv-tl { position:relative; background:rgba(0,0,0,.45); border:1px solid #3a2d14; border-radius:8px; padding:1.4vh 1.2vw 1vh 9vw; }
+.rv-tl .tl-years { left:9vw; right:1.2vw; top:.8vh; }
+.rv-tl .tl-lanes { left:9vw; right:1.2vw; top:3.2vh; bottom:1vh; }
+.rv-tl .tl-lane { height:2.2vh; }
+.rv-tl .tl-ev { width:1.4vh; height:1.4vh; }
+.rv-tl .tl-ev .lab { position:absolute; left:50%; top:120%; transform:translateX(-50%); white-space:nowrap; font-family:Arial, sans-serif; font-size:clamp(.45rem,1.05vh,.62rem); color:#cdb98a; opacity:0; pointer-events:none; }
+.rv-tl .tl-ev.alt .lab { top:auto; bottom:120%; }
+.rv-tl .tl-ev.lit.showlab .lab { opacity:.85; }
+.rv-tl .tl-ev .full { position:absolute; left:50%; bottom:150%; transform:translateX(-50%); width:22vw; white-space:normal; background:rgba(12,9,4,.96); border:1px solid #6b5728; border-radius:5px; padding:.6vh .7vw; font-family:Georgia, serif; font-size:clamp(.6rem,1.4vh,.8rem); color:#f1e8d2; opacity:0; pointer-events:none; z-index:9; }
+.rv-tl .tl-ev.lit:hover .full { opacity:1; }
+.rv-tl .tl-ev.lit:hover { z-index:10; }
+.rv-list { background:rgba(0,0,0,.45); border:1px solid #3a2d14; border-radius:8px; padding:1.4vh 1.4vw; overflow:auto; font-size:clamp(.68rem,1.65vh,.92rem); line-height:1.35; }
+.rv-list h3 { font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; color:#E8B547; font-weight:normal; font-size:clamp(.9rem,2.3vh,1.3rem); margin-bottom:.6vh; }
+.rv-list table { width:100%; border-collapse:collapse; }
+.rv-list td { padding:.45vh .4vw; border-top:1px solid #2b2213; vertical-align:top; }
+.rv-list td.y { color:#E8B547; font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; white-space:nowrap; }
+.rv-list td.s { text-align:right; white-space:nowrap; color:#f6d990; }
+.rv-score { margin-top:1vh; font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.1rem,3vh,1.7rem); color:#fff4dc; }
+.rv-score span { color:#E8B547; }
+.review-slide .buttons { bottom:1.6vh; }
+
+#fullscreen-btn { position:fixed; top:.6vh; right:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; }
+#fullscreen-btn:hover { opacity:1; }
+#home-btn { position:fixed; top:.6vh; left:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; text-decoration:none; }
+#home-btn:hover { opacity:1; }
+</style>
+</head>
+<body>
+<div id="timeline"><div class="tl-wrap"><div class="tl-years" id="tl-years"></div><div class="tl-lanes" id="tl-lanes"></div></div></div>
+<div id="tl-toast"></div>
+<a id="home-btn" href="index.html?back=1">&#8592; Hub</a>
+<button id="fullscreen-btn" onclick="toggleFullscreen()">&#x26F6; Fullscreen</button>
+<div id="game"></div>
+<audio id="bg-music" loop preload="auto"><source src="assets/sfx/wind.wav" type="audio/wav"></audio>
+
+<script>
+const ROUTE = {"name": "Walter Waters", "short": "WATERS", "lane": "waters", "color": "#8FA86B"};
+const LANES = [{"lane": "henderson", "short": "HENDERSON", "color": "#D9A441", "name": "Caroline Henderson"}, {"lane": "thompson", "short": "THOMPSON", "color": "#8FB3C9", "name": "Florence Owens Thompson"}, {"lane": "waters", "short": "WATERS", "color": "#8FA86B", "name": "Walter Waters"}, {"lane": "dollinger", "short": "DOLLINGER", "color": "#D0514F", "name": "Genora Johnson Dollinger"}, {"lane": "perkins", "short": "PERKINS", "color": "#A292D6", "name": "Frances Perkins"}, {"lane": "cobb", "short": "COBB", "color": "#777", "name": "cobb"}];
+const EVENTS = [{"id": "crash", "lane": "all", "date": "1929-10", "when": "Oct 1929", "label": "The stock market crashes."}, {"id": "cleo", "lane": "thompson", "date": "1931-04", "when": "Spring 1931", "label": "Cleo Owens dies of tuberculosis. Florence has six children and a seventh coming."}, {"id": "camphill", "lane": "cobb", "date": "1931-07", "when": "Jul 1931", "label": "Camp Hill, Alabama: the sheriff's men fire on the Sharecroppers' Union."}, {"id": "wheat38", "lane": "henderson", "date": "1931-08", "when": "Aug 1931", "label": "Wheat sells for 38 cents a bushel, less than it cost to grow."}, {"id": "senate", "lane": "waters", "date": "1932-06", "when": "Jun 17, 1932", "label": "The Senate kills the bonus bill, 62 to 18. Ten thousand veterans sing 'America' and walk back to camp."}, {"id": "anacostia", "lane": "waters", "date": "1932-07", "when": "Jul 28, 1932", "label": "The Army clears the Bonus Army out of Washington. The camp at Anacostia burns."}, {"id": "winterwheat", "lane": "henderson", "date": "1932-08", "when": "Aug 1932", "label": "Caroline Henderson decides whether to plant winter wheat at all."}, {"id": "reeltown", "lane": "cobb", "date": "1932-12", "when": "Dec 19, 1932", "label": "Reeltown, Alabama: deputies come for a union man's livestock. Ned Cobb is standing in the road."}, {"id": "bank", "lane": "all", "date": "1933-03", "when": "Mar 6, 1933", "label": "Every bank in the country closes for the bank holiday."}, {"id": "sworn", "lane": "perkins", "date": "1933-03", "when": "Mar 5, 1933", "label": "Frances Perkins is sworn in, the first woman in a cabinet."}, {"id": "dustny", "lane": "henderson", "date": "1934-05", "when": "May 1934", "label": "A plains dust storm darkens New York at noon."}, {"id": "blacksun", "lane": "henderson", "date": "1935-04", "when": "Apr 14, 1935", "label": "Black Sunday. Forty minutes of total darkness in the Oklahoma panhandle."}, {"id": "ssa", "lane": "perkins", "date": "1935-08", "when": "Aug 14, 1935", "label": "Social Security is signed. Farm and domestic workers are left out."}, {"id": "bonuspaid", "lane": "waters", "date": "1936-01", "when": "Jan 1936", "label": "Congress pays the bonus over the President's veto. $580 a man, on average."}, {"id": "camera", "lane": "thompson", "date": "1936-03", "when": "Mar 1936", "label": "A woman with a government camera stops at the pea-pickers' camp at Nipomo."}, {"id": "letters", "lane": "henderson", "date": "1936-05", "when": "May 1936", "label": "'Letters from the Dust Bowl' runs in the Atlantic Monthly."}, {"id": "sitdown", "lane": "dollinger", "date": "1936-12", "when": "Dec 30, 1936", "label": "Flint: the men sit down inside Fisher Body No. 1 and refuse to leave."}, {"id": "gmsigns", "lane": "dollinger", "date": "1937-02", "when": "Feb 11, 1937", "label": "General Motors signs. The Women's Emergency Brigade held the line."}, {"id": "court", "lane": "perkins", "date": "1937-05", "when": "May 24, 1937", "label": "The Supreme Court upholds Social Security, 7 to 2."}, {"id": "flsa", "lane": "perkins", "date": "1938-06", "when": "Jun 25, 1938", "label": "Fair Labor Standards Act: 25 cents an hour, 44 hours, no child labor."}, {"id": "impeach", "lane": "perkins", "date": "1939-01", "when": "Jan 1939", "label": "A congressman files to impeach Frances Perkins."}, {"id": "edwards", "lane": "thompson", "date": "1941-11", "when": "Nov 24, 1941", "label": "The Supreme Court strikes down California's law against bringing in poor migrants."}, {"id": "war", "lane": "all", "date": "1941-12", "when": "Dec 1941", "label": "War orders arrive. The Depression ends."}];
+const SLIDES = [{"id": "intro0", "type": "intro", "date": "1932-03", "title": "WALTER WATERS", "body": ["Born 1898, Oregon. Raised in Idaho. In 1916 I joined the National Guard and went to the Mexican border. In 1918 I went to France with the 146th Field Artillery and came home a sergeant.", "After the war: garage mechanic, auto salesman, farmhand, bakery helper. Then a cannery near Portland, where I worked up to assistant superintendent.", "In December 1930 the cannery let me go. It is March 1932. I have been out of work for fifteen months. I had a thousand dollars saved. I have none of it now.", "I have a wife and two small daughters.", "Congress promised every man who served a bonus, about a thousand dollars each, payable in 1945. There is a bill in the House to pay it now."], "buttons": [{"text": "Begin", "target": "bonus"}], "when": "March 1932", "img": "assets/img/wat_capitolsteps.jpg", "img_key": "wat_capitolsteps"}, {"id": "bonus", "type": "story", "date": "1932-04", "title": "THE BONUS", "body": ["The World War Adjusted Compensation Act, 1924, passed over President Coolidge's veto. A dollar a day for every day in the Army at home, a dollar and a quarter for every day overseas.", "Up to fifty dollars of it in cash. The rest in a certificate that matures in 1945, with interest. Three and a half million certificates. Three and a half billion dollars.", "In 1931 Congress let us borrow against half of it, over President Hoover's veto. Most of us borrowed it that week and spent it on rent.", "Congressman Wright Patman of Texas has a bill to pay the whole thing now. The President says the Treasury cannot stand it.", "In Portland, three hundred of us are meeting in an empty lot."], "buttons": [{"text": "Continue", "target": "d_go"}], "when": "April 1932", "bg": "assets/img/wat_march.jpg"}, {"id": "d_go", "type": "decision", "date": "1932-05", "title": "PORTLAND", "body": ["The Patman bill is in committee. Nobody in Washington has to look at us from here.", "Washington is three thousand miles. Nobody has train fare. Nobody has anything.", "Three hundred men are looking at me because I was a sergeant once."], "buttons": [{"text": "Ride the freights east and ask for it in person", "target": "boxcars", "score": 2}, {"text": "Stay in Portland and flood the congressmen with letters", "target": "boxcars", "score": 1}, {"text": "Wait. The Patman bill will pass on its own", "target": "go_go", "score": 0}], "when": "May 1932", "bg": "assets/img/wat_march.jpg"}, {"id": "go_go", "type": "gameover", "date": "1932-05", "title": "THE MAIL", "body": ["May: the Patman bill is in committee.", "June: the Patman bill is in committee.", "Letter to the congressman: no reply.", "Rent: three months in arrears."], "buttons": [{"text": "Back to the decision", "target": "d_go"}], "when": "May 1932"}, {"id": "boxcars", "type": "story", "date": "1932-05", "title": "BOXCARS", "body": ["May 11, 1932. About two hundred fifty of us climb into empty boxcars in the Portland yards. The cars still reek of cattle. Thirty cents a man in the whole company.", "Oregon. Idaho. Wyoming. The railroad men mostly look the other way. In some towns people bring food to the tracks.", "The newspapers find a name for us before we find one for ourselves. The Bonus Army.", "In other towns, other men read the papers and start east too."], "buttons": [{"text": "Continue", "target": "d_esl"}], "when": "May 11, 1932", "bg": "assets/img/wat_march.jpg"}, {"id": "d_esl", "type": "decision", "date": "1932-05", "title": "EAST ST. LOUIS", "body": ["May 21. The Baltimore and Ohio refuses to haul us any farther east. Railroad police hold the yard.", "The Governor of Illinois has called out the National Guard.", "Behind me, two hundred fifty hungry men who have come two thousand miles.", "What do I do with them?"], "buttons": [{"text": "Hold the yard without a fight. Uncouple the cars, soap the rails, and let the governor decide", "target": "washington", "score": 2}, {"text": "Leave the railroad. Walk east on the highway", "target": "washington", "score": 1}, {"text": "Rush the railroad police and take a train", "target": "go_esl", "score": 0}], "when": "May 21, 1932", "bg": "assets/img/wat_march.jpg"}, {"id": "go_esl", "type": "gameover", "date": "1932-05", "title": "TRESPASS", "body": ["Charge: trespass and interference with interstate commerce.", "East St. Louis city jail: two hundred fifty men.", "The Baltimore and Ohio: still not moving.", "The National Guard: outside."], "buttons": [{"text": "Back to the decision", "target": "d_esl"}], "when": "May 1932"}, {"id": "washington", "type": "story", "date": "1932-05", "title": "WASHINGTON", "body": ["The State of Illinois trucks us to the Indiana line to be rid of us. Indiana trucks us to Ohio. Ohio trucks us on. We reach Washington on May 29.", "The police chief, Pelham Glassford, is a retired brigadier general. He meets us. He buys food on his own credit when Congress will not give him money for it. He suggests a name: the Bonus Expeditionary Force. He finds us a camp on the Anacostia Flats, across the river from the Capitol.", "By the middle of June there are ten thousand of us. Then fifteen. Then more, with wives and children.", "The men name the camp for the police captain of the precinct next door. Camp Marks.", "They elect me commander."], "buttons": [{"text": "Continue", "target": "d_rules"}], "when": "May 29, 1932", "bg": "assets/img/wat_downtown.jpg", "img": "assets/img/wat_shacks.jpg", "img_key": "wat_shacks"}, {"id": "d_rules", "type": "decision", "date": "1932-06", "title": "CAMP MARKS", "body": ["Fifteen thousand men. Shacks of packing crates and tin. One water line. No sewer.", "Every newspaper in the country is waiting for a riot. The War Department is waiting too.", "These men did not come two thousand miles to be ordered around.", "How do I run it?"], "buttons": [{"text": "Run it like the Army. Discharge papers to register, elected officers, no liquor, no panhandling, no fighting", "target": "d_reds", "score": 2}, {"text": "A few rules, loosely kept. They are free men", "target": "d_reds", "score": 1}, {"text": "No rules. Let the camp run itself", "target": "go_rules", "score": 0}], "when": "June 1932", "bg": "assets/img/wat_shacks2.jpg"}, {"id": "go_rules", "type": "gameover", "date": "1932-06", "title": "BRAWL", "body": ["Night three: a fight over a can of beans.", "Night four: a fight over night three.", "Morning: BONUS CAMP RIOTS, above the fold, in every paper in the country.", "Chief Glassford's food money stops the same day. The Army does not even have to come."], "buttons": [{"text": "Back to the decision", "target": "d_rules"}], "when": "June 1932"}, {"id": "d_reds", "type": "decision", "date": "1932-06", "title": "EYES FRONT", "body": ["A group from the Communist Party has set up in the camp. They have their own leaders and their own slogans. They want the camp to march on the White House.", "The President's people would like nothing better than to say we are Reds.", "The men do not like them much either. But they are veterans too."], "buttons": [{"text": "Put them out of the camp. We keep ourselves a simon-pure veterans' organization", "target": "house", "score": 2}, {"text": "Let them stay, as long as they keep the camp rules", "target": "house", "score": 1}], "when": "June 1932", "bg": "assets/img/wat_camp2.jpg"}, {"id": "house", "type": "story", "date": "1932-06", "title": "JUNE 15", "body": ["June 15. The House of Representatives passes the Patman bill, 211 to 176.", "The Senate votes in two days. We march to the Capitol and sit down on the lawn and the steps, eight, ten thousand of us. The police raise the Anacostia drawbridge so the rest of the camp cannot come.", "June 17. Ten hours of debate. We wait on the grass. Nobody leaves.", "Shortly after nine at night a senator comes out with the count. Sixty-two to eighteen. Against.", "Ten thousand men are looking at me."], "buttons": [{"text": "Continue", "target": "d_vote"}], "when": "June 15, 1932", "bg": "assets/img/wat_lawn_night.jpg", "img": "assets/img/wat_capitolsteps.jpg", "img_key": "wat_capitolsteps"}, {"id": "d_vote", "type": "decision", "date": "1932-06", "title": "62 TO 18", "body": ["The bonus is dead for this session. The men know it before I say it.", "Some of them are already on their feet. The Capitol doors are a hundred yards away.", "Whatever I say next is tomorrow's headline."], "buttons": [{"text": "Tell them: sing \"America,\" and go back to your billets", "target": "adjourn", "score": 2}, {"text": "Tell them it is over, and to go home", "target": "adjourn", "score": 1}, {"text": "Tell them to take the Capitol steps", "target": "go_vote", "score": 0}], "when": "June 17, 1932", "bg": "assets/img/wat_lawn_night.jpg"}, {"id": "go_vote", "type": "gameover", "date": "1932-06", "title": "THE STEPS", "body": ["Ten thousand men against the Capitol Police, the Metropolitan Police, and the Marines from the Navy Yard.", "The bonus still loses, sixty-two to eighteen.", "The headline the next morning is not about the bonus."], "buttons": [{"text": "Back to the decision", "target": "d_vote"}], "when": "June 1932"}, {"id": "adjourn", "type": "story", "date": "1932-07", "title": "STAY TILL 1945", "body": ["The men sing. Then they walk back across the bridge to camp.", "On July 6 the President asks Congress for a hundred thousand dollars to send us home: rail fare and seventy-five cents a day, as a loan against the bonus. Congress passes it in two days. About five thousand men take it.", "On July 16 Congress adjourns and goes home. On July 20 the District tells our leaders to vacate.", "In camp the men build a tomb out of crates. The sign reads: <i>Who killed the bonus.</i>", "I tell the reporters: <i>We're here for the duration and we're not going to starve.</i>"], "buttons": [{"text": "Continue", "target": "d_stay"}], "when": "July 1932", "bg": "assets/img/wat_tomb.jpg", "img": "assets/img/wat_tomb.jpg", "img_key": "wat_tomb"}, {"id": "d_stay", "type": "decision", "date": "1932-07", "title": "THE FARE HOME", "body": ["The loan for the fare home ends July 24. After that there is no fare.", "Congress is gone until December. The President will not see us. The weather is a hundred degrees on the flats.", "Ten thousand men are still here. Some have their families in the shacks."], "buttons": [{"text": "Stay. The bonus is in Washington and so are we", "target": "july28", "score": 2}, {"text": "Take the fare home now, and come back when Congress does", "target": "july28", "score": 1}, {"text": "Demand that the Senate reconvene", "target": "go_stay", "score": 0}], "when": "July 1932", "bg": "assets/img/wat_tomb.jpg"}, {"id": "go_stay", "type": "gameover", "date": "1932-07", "title": "THE SENATE", "body": ["The Senate adjourned July 16.", "The senators are in Oregon, Idaho, Wyoming, Maine.", "There is nobody in the building to demand anything from.", "The guard at the door says to come back in December."], "buttons": [{"text": "Back to the decision", "target": "d_stay"}], "when": "July 1932"}, {"id": "july28", "type": "story", "date": "1932-07", "title": "BLACK THURSDAY", "body": ["July 28. The Treasury orders the men out of a condemned building at Third and Pennsylvania by ten in the morning. At nine-thirty I read the order to them. <i>You're double-crossed.</i>", "The police clear the building by noon. Bricks come back. At a quarter to two a second fight starts and two policemen fire. William Hushka, a butcher from Chicago, is dead. Eric Carlson of Oakland is dying.", "The District asks the President for troops. The President orders the Army to clear the area.", "At half past four General MacArthur comes down Pennsylvania Avenue in person: a battalion of infantry with fixed bayonets, a squadron of cavalry with sabers drawn, five or six tanks, and tear gas. Major Patton is with the cavalry. Major Eisenhower is at the general's side.", "By dark the downtown camps are cleared. The troops stop at the Eleventh Street bridge. Camp Marks is on the other side."], "buttons": [{"text": "Continue", "target": "d_army"}], "when": "July 28, 1932", "bg": "assets/img/wat_downtown.jpg", "img": "assets/img/wat_march.jpg", "img_key": "wat_march"}, {"id": "d_army", "type": "decision", "date": "1932-07", "title": "THE BRIDGE", "body": ["Nine o'clock at night. The troops are forming to cross the bridge onto the Anacostia Flats.", "There are women and children in the shacks.", "Twice tonight the White House has sent word to the general not to cross. Nobody can say whether he got it.", "What do I tell the camp?"], "buttons": [{"text": "Get the families out first and the men off the flats. No fight", "target": "fires", "score": 2}, {"text": "Stand in the road unarmed and make them walk through us", "target": "fires", "score": 1}, {"text": "Fight. Bricks against bayonets", "target": "go_army", "score": 0}], "when": "July 28, 1932", "bg": "assets/img/wat_shacks.jpg"}, {"id": "go_army", "type": "gameover", "date": "1932-07", "title": "THE ARGUMENT", "body": ["Five or six tanks. A squadron of cavalry with sabers. A battalion of infantry with fixed bayonets and gas.", "Veterans: bricks.", "The argument lasts about four minutes."], "buttons": [{"text": "Back to the decision", "target": "d_army"}], "when": "July 1932"}, {"id": "fires", "type": "story", "date": "1932-08", "title": "THE FLATS", "body": ["A little after nine the troops cross. They pause to let the families out. Then the camp burns.", "The general says the veterans fired it as they left. Men who were there say the soldiers carried torches. Both happened somewhere on the flats. Which came first has never been settled.", "Two veterans are dead, Hushka and Carlson. They will be buried at Arlington. About fifty-five people are hurt. A hundred thirty-five are arrested.", "A baby, Bernard Myers, twelve weeks old, dies in the hospital. The government's inquiry says a stomach illness. The hospital says the gas did him no good.", "The President says communists and criminals were among those who stayed. I say that is a damned lie."], "buttons": [{"text": "Continue", "target": "election"}], "when": "July 28, 1932", "bg": "assets/img/wat_burned.jpg", "img": "assets/img/wat_burned.jpg", "img_key": "wat_burned"}, {"id": "election", "type": "story", "date": "1932-11", "title": "NOVEMBER", "body": ["Chief Glassford says in public that the order to remove us was the mistake. The Democratic candidate, when he sees the paper, says: well, this elects me.", "On November 8 Roosevelt carries forty-two of the forty-eight states.", "In October I resign as commander. For a week after the fires I talked about an organization of Khaki Shirts. The papers compared it to Mussolini. I said it would work through the ballot box. It did not work at all. I dropped it, and a man in Philadelphia stole the name.", "I write a book: <i>B.E.F.: The Whole Story of the Bonus Army.</i>"], "buttons": [{"text": "Continue", "target": "paid"}], "when": "November 1932", "bg": "assets/img/wat_burned.jpg"}, {"id": "paid", "type": "story", "date": "1936-01", "title": "PAID", "body": ["May 1933. Three thousand veterans march on Washington again. The new President puts them in an Army camp at Fort Hunt, with field kitchens, and his wife walks through the camp and talks with the men. A veteran says: Hoover sent the Army, Roosevelt sent his wife.", "Twenty-five thousand places in the Civilian Conservation Corps are opened to veterans.", "January 1936. Congress votes to pay the bonus in full. Roosevelt vetoes it. The House overrides, 324 to 61. The Senate overrides, 76 to 19.", "Fifty-dollar Treasury bonds, cashable from June 15. About five hundred eighty dollars a man.", "Four years from the boxcars."], "buttons": [{"text": "Continue", "target": "navy"}], "when": "January 1936", "bg": "assets/img/wat_capitolsteps.jpg", "img": "assets/img/wat_lawn_night.jpg", "img_key": "wat_lawn_night"}, {"id": "navy", "type": "story", "date": "1941-12", "title": "THE SECOND WAR", "body": ["After the book: a gas station in Omaha. A cement inspector's job on the Bay Bridge in San Francisco. A federal job in Virginia. In 1935, a job with the War Department in Washington. It is said the general who cleared us off the flats helped arrange it.", "When the second war comes, I enlist in the Navy. I am past forty.", "My gravestone will read: Sergeant, 146th Field Artillery, World War I and II."], "buttons": [{"text": "What happened to Walter Waters", "target": "reveal"}], "when": "The second war", "bg": "assets/img/wat_capitolsteps.jpg"}, {"id": "reveal", "type": "reveal", "date": "1941-12", "title": "WHAT HAPPENED TO WALTER WATERS", "body": ["Walter Waters resigned as commander of the Bonus Expeditionary Force in October 1932 and published his account of it in 1933. He held a string of jobs through the decade, worked for the War Department from 1935, and served in the Navy in the Second World War. He died April 22, 1959, at sixty-one, in Washington State, and is buried in Wenatchee.", "William Hushka and Eric Carlson are buried at Arlington National Cemetery.", "Chief Glassford testified afterward that the veterans had been largely peaceful. President Hoover wrote in his memoir that some of his orders that day were not carried out, and that he had not wanted the camps cleared.", "The bonus was paid in 1936 by the Adjusted Compensation Payment Act, over President Roosevelt's veto.", "Whether the fires at Anacostia were started by soldiers or by veterans, and whether the order to stop at the bridge ever reached General MacArthur, are still disputed. This route does not settle them either."], "buttons": [{"text": "See the whole decade", "target": "review"}], "when": "The record", "img": "assets/img/wat_capitolsteps.jpg", "img_key": "wat_capitolsteps"}, {"id": "review", "type": "review", "date": "1941-12", "when": "", "title": "THE WHOLE DECADE", "body": [], "buttons": [{"text": "Choose your next life", "target": "HOME"}]}];
+const CREDITS = {"hen_storm_family": "Arthur Rothstein, Cimarron County, Oklahoma, April 1936. Library of Congress, FSA/OWI.", "hen_buried": "Arthur Rothstein, buried farm machinery, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_boise": "Arthur Rothstein, dust storm approaching Boise City, Oklahoma, April 1936. Library of Congress.", "hen_abandoned": "Arthur Rothstein, an abandoned farm, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_erosion": "Arthur Rothstein, wind erosion, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_contour": "Dorothea Lange, contour plowing, Texas panhandle, June 1938. Library of Congress.", "hen_implements": "Arthur Rothstein, buried farm implements, Oklahoma, April 1936. Library of Congress.", "tho_mm": "Dorothea Lange, Nipomo, California, March 1936. Library of Congress, FSA/OWI.", "tho_mm_thumb": "Dorothea Lange, Nipomo, March 1936, unretouched print showing the thumb. Library of Congress.", "tho_tent": "Dorothea Lange, pea-pickers' camp, Nipomo, March 1936. Library of Congress.", "tho_nursing": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_teen": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_fileprint": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_peahome1": "Dorothea Lange, a pea picker's home off Highway 101, Nipomo, March 1936. Library of Congress.", "tho_peahome2": "Dorothea Lange, pea picker's home, Nipomo, 1936. Library of Congress.", "tho_blythe": "Dorothea Lange, family camped by the roadside, Blythe, California, August 1936. Library of Congress.", "tho_towardla": "Dorothea Lange, 'Toward Los Angeles,' 1937. Library of Congress.", "wat_capitolsteps": "Underwood & Underwood, Bonus Army at the Capitol, July 2, 1932. Library of Congress.", "wat_lawn_night": "Underwood & Underwood, veterans on the Capitol lawn overnight, July 13, 1932. Library of Congress.", "wat_shacks": "National Photo Co., B.E.F. camp, Anacostia, 1932. Library of Congress.", "wat_shacks2": "National Photo Co., B.E.F. camp, Anacostia, 1932. Library of Congress.", "wat_tomb": "Harris & Ewing, 'Who killed the bonus,' Anacostia camp, 1932. Library of Congress.", "wat_camp2": "Harris & Ewing, Anacostia camp, 1932. Library of Congress.", "wat_downtown": "Underwood & Underwood, Bonus Army camp in the shadow of the Capitol, June 21, 1932. Library of Congress.", "wat_burned": "Harris & Ewing, the Anacostia camp after the eviction, 1932. Library of Congress.", "wat_march": "Bonus marchers on Pennsylvania Avenue, July 5, 1932. Library of Congress.", "per_testify": "Harris & Ewing, Frances Perkins before House Ways and Means, January 22, 1935. Library of Congress.", "per_portrait": "Harris & Ewing, Secretary of Labor Frances Perkins, December 1936. Library of Congress.", "per_cabinet": "Harris & Ewing, Perkins arriving for a cabinet meeting, September 1938. Library of Congress.", "per_breadline": "Bread line beside the Brooklyn Bridge, New York, early 1930s. Library of Congress, FSA/OWI.", "per_court": "Harris & Ewing, crowd at the Supreme Court, October 5, 1936. Library of Congress.", "per_court_ext": "Harris & Ewing, the Supreme Court, October 1937. Library of Congress.", "per_poster": "Social Security Board poster, 1935. Library of Congress.", "per_ssb_office": "Harris & Ewing, Social Security Board records office, Baltimore, 1937. Library of Congress.", "dol_window": "Sheldon Dick, strikers at a window of a Fisher Body plant, Flint, Michigan, January 1937. Library of Congress, FSA/OWI.", "dol_inside": "Sheldon Dick, sit-down strikers inside a Fisher Body plant, Flint, January 1937. Library of Congress.", "dol_sleeping": "Sheldon Dick, a striker off sentry duty asleep on a line of auto seats, Flint, 1937. Library of Congress.", "dol_auxiliary": "Sheldon Dick, members of the strikers' Ladies Auxiliary, Flint, 1937. Library of Congress.", "dol_kitchen": "Sheldon Dick, the Women's Auxiliary kitchen opposite the Fisher Body plant, Flint, 1937. Library of Congress.", "dol_guard": "Sheldon Dick, National Guardsman overlooking Chevrolet plants No. 9 and No. 4, Flint, February 1937. Library of Congress.", "dol_machinegun": "Sheldon Dick, National Guard machine gun overlooking Chevrolet No. 9 and No. 4, Flint, 1937. Library of Congress.", "dol_assembly": "Alfred T. Palmer, Detroit assembly line, February 1942. Library of Congress, OWI.", "per_signing": "Franklin Roosevelt signs the Social Security Act, August 14, 1935; Perkins stands behind him. Social Security Administration History Archives."};
+const SFX = { click:'assets/sfx/click.wav', turn:'assets/sfx/turn.wav', decide:'assets/sfx/decide.wav', gameover:'assets/sfx/gameover.wav', reveal:'assets/sfx/reveal.wav' };
+const TRACKER = { url:'https://script.google.com/macros/s/AKfycbyFnWe7mqg6A7qcUdN_XYwHeWA7nOY8RpXK7dYl779fp4AKNMfBdc1jAr8tBYLRPolzyg/exec', game:'Time Warp VI Dust and Dollars' };
+const LINE_MS = 1800, BTN_EXTRA_MS = { decision:2600, story:1600, reveal:1600, gameover:1200, intro:0, review:0 };
+
+/* ---------- state ---------- */
+let currentSlide = null, playerDate = 1929.0, lit = {}, decisions = {}, restarts = 0, t0 = Date.now(), posted = false;
+const Y0 = 1929, Y1 = 1942;           // bar spans Jan 1929 .. Dec 1941
+function dnum(s){ if(!s) return null; const m = s.split('-'); return parseInt(m[0],10) + (m[1] ? (parseInt(m[1],10)-1)/12 : 0); }
+function pct(d){ return Math.max(0, Math.min(100, (d - Y0) / (Y1 - Y0) * 100)); }
+
+/* ---------- audio ---------- */
+let audioUnlocked = false;
+function unlockAudio(){ if(audioUnlocked) return; try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const b = ctx.createBuffer(1,1,22050); const s = ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); audioUnlocked = true; }catch(e){} }
+document.addEventListener('click', unlockAudio); document.addEventListener('touchstart', unlockAudio);
+function playAudio(src, vol){ if(!src) return; try{ const a = new Audio(src); a.volume = vol==null?0.5:vol; const p = a.play(); if(p) p.catch(()=>setTimeout(()=>a.play().catch(()=>{}),100)); }catch(e){} }
+function music(on){ const m = document.getElementById('bg-music'); if(!m) return; if(on){ if(m.paused){ m.volume = 0; m.play().then(()=>{ let v=0; const f=setInterval(()=>{ v+=.02; if(v>=.22){ m.volume=.22; clearInterval(f);} else m.volume=v; },100); }).catch(()=>{}); } } else { m.pause(); } }
+
+/* ---------- timeline ---------- */
+function renderTimeline(root, big){
+  const years = root.querySelector('.tl-years'); const lanes = root.querySelector('.tl-lanes');
+  years.innerHTML = ''; lanes.innerHTML = '';
+  for(let y=Y0; y<=1941; y++){ const d = document.createElement('div'); d.className='tl-year' + (Math.floor(playerDate)===y?' hot':''); d.style.left = pct(y + 0.5) + '%'; d.textContent = y; years.appendChild(d); }
+  LANES.forEach(l => {
+    const row = document.createElement('div'); row.className = 'tl-lane' + (l.lane===ROUTE.lane?' me':''); row.style.setProperty('--c', l.color); row.dataset.lane = l.lane;
+    row.innerHTML = '<div class="nm">' + l.short + '</div><div class="ln"></div><div class="fill"></div>';
+    EVENTS.filter(e => e.lane === l.lane).forEach((e, i) => {
+      const d = dnum(e.date); const ev = document.createElement('div'); ev.className = 'tl-ev' + (d <= playerDate ? ' lit' : '') + (big && d <= playerDate ? ' showlab' : '') + (big && i % 2 ? ' alt' : '');
+      ev.style.left = pct(d) + '%'; ev.dataset.id = e.id; if(!big) ev.title = e.when + ' — ' + e.label;
+      if(big){ ev.innerHTML = '<span class="lab">' + esc(e.when) + '</span><span class="full"><b>' + esc(e.when) + '</b> ' + e.label + '</span>'; }
+      row.appendChild(ev);
+    });
+    if(l.lane === ROUTE.lane){ row.querySelector('.fill').style.width = pct(playerDate) + '%'; const me = document.createElement('div'); me.className = 'tl-me'; me.id = big?'':'tl-me'; me.style.left = pct(playerDate) + '%'; row.appendChild(me); }
+    lanes.appendChild(row);
+  });
+  EVENTS.filter(e => e.lane === 'all').forEach(e => { const d = dnum(e.date); const v = document.createElement('div'); v.className = 'tl-all' + (d <= playerDate?' lit':''); v.style.left = pct(d) + '%'; v.title = e.label; v.dataset.id = e.id; lanes.appendChild(v); });
+}
+let toastTimer = null, toastQueue = [];
+function toast(e){ toastQueue.push(e); if(!toastTimer) nextToast(); }
+function nextToast(){ const e = toastQueue.shift(); const t = document.getElementById('tl-toast'); if(!e){ toastTimer = null; t.classList.remove('show'); return; }
+  const lane = LANES.find(l => l.lane === e.lane); t.style.setProperty('--tc', lane ? lane.color : '#E8B547');
+  t.innerHTML = '<b>' + (lane ? lane.short : 'EVERYONE') + ' &middot; ' + e.when + '</b><br>' + e.label; t.classList.add('show');
+  toastTimer = setTimeout(() => { t.classList.remove('show'); toastTimer = setTimeout(nextToast, 500); }, 5200); }
+function advanceTimeline(dateStr){
+  const d = dnum(dateStr); if(d == null) return; if(d > playerDate) playerDate = d;
+  const bar = document.getElementById('timeline'); renderTimeline(bar, false);
+  EVENTS.forEach(e => { if(dnum(e.date) <= playerDate && !lit[e.id]){ lit[e.id] = true; const el = bar.querySelector('[data-id="' + e.id + '"]'); if(el) el.classList.add('fresh'); if(e.lane !== ROUTE.lane) toast(e); } });
+}
+
+/* ---------- slides ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function choose(slideId, btn){
+  const slide = SLIDES.find(s => s.id === slideId);
+  if(slide && slide.type === 'decision' && !decisions[slideId]){
+    const max = Math.max.apply(null, slide.buttons.map(b => b.score||0));
+    decisions[slideId] = { score: btn.score||0, max: max, choice: btn.text, title: slide.title || '', date: slide.date || '', order: Object.keys(decisions).length };
+  }
+  goToSlide(btn.target);
+}
+
+function goToSlide(id){
+  if(!id) return;
+  if(id === 'HOME'){ window.location.href = 'index.html?back=1'; return; }
+  const slide = SLIDES.find(s => s.id === id); if(!slide) return;
+  document.querySelectorAll('.slide').forEach(el => { el.classList.remove('active'); el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 650); });
+
+  if(slide.type === 'gameover'){ restarts++; playAudio(SFX.gameover, .55); music(false); }
+  else if(slide.type === 'decision'){ playAudio(SFX.decide, .4); music(true); }
+  else if(slide.type === 'reveal' || slide.type === 'review'){ playAudio(SFX.reveal, .5); music(true); }
+  else if(slide.type === 'story'){ playAudio(SFX.turn, .45); music(true); }
+  else { playAudio(SFX.click, .3); music(true); }
+
+  if(slide.type !== 'gameover') advanceTimeline(slide.date);
+  if(slide.type === 'review') postScore();
+
+  const el = document.createElement('div'); el.className = 'slide ' + slide.type + '-slide'; el.id = 'slide-' + slide.id;
+  let html = '';
+  if(slide.bg && slide.type !== 'gameover') html += '<div class="slide-bg" style="background-image:url(' + slide.bg + ')"></div>';
+  else html += '<div class="slide-bg" style="background:' + (slide.type==='gameover' ? '#0a0604' : '#0b0905') + '"></div>';
+  html += '<div class="slide-content">';
+  if(slide.when && slide.type !== 'gameover') html += '<div class="slide-date">' + esc(slide.when) + '</div>';
+  if(slide.title) html += '<div class="slide-title">' + slide.title + '</div>';
+  if(slide.type === 'review'){ html += reviewHTML(); }
+  else if(slide.body && slide.body.length){ html += '<div class="text-box">'; slide.body.forEach((line, i) => { html += '<div class="text-line reveal-hidden">' + line + '</div>'; }); html += '</div>'; }
+  html += '</div>';
+  if(slide.img && slide.type !== 'gameover'){ const c = CREDITS[slide.img_key] || ''; html += '<div class="photo reveal-hidden"><img loading="lazy" src="' + slide.img + '" alt="">' + (c ? '<div class="cap">' + esc(c) + '</div>' : '') + '</div>'; }
+  html += '<div class="buttons reveal-hidden">';
+  const btns = slide.type === 'decision' ? shuffle(slide.buttons.slice()) : slide.buttons;
+  btns.forEach((b, i) => { if(b.target){ html += '<button class="btn" data-i="' + slide.buttons.indexOf(b) + '">' + b.text + '</button>'; } });
+  html += '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('.buttons .btn').forEach(bt => bt.addEventListener('click', () => choose(slide.id, slide.buttons[parseInt(bt.dataset.i,10)])));
+  document.getElementById('game').appendChild(el);
+
+  const lines = el.querySelectorAll('.text-line'), photo = el.querySelector('.photo'), btnsEl = el.querySelector('.buttons');
+  if(slide.type === 'intro' || slide.type === 'review'){ lines.forEach(l => l.classList.add('revealed')); if(photo) photo.classList.add('revealed'); if(btnsEl) setTimeout(() => btnsEl.classList.add('revealed'), slide.type==='review'?1200:0); }
+  else {
+    const ms = slide.type === 'gameover' ? 700 : LINE_MS;
+    lines.forEach((l, i) => setTimeout(() => l.classList.add('revealed'), (i + 1) * ms));
+    if(photo) setTimeout(() => photo.classList.add('revealed'), Math.max(ms, Math.floor(lines.length / 2) * ms));
+    const total = (lines.length + 1) * ms; setTimeout(() => { if(btnsEl) btnsEl.classList.add('revealed'); }, total + (BTN_EXTRA_MS[slide.type]||1500));
+  }
+  if(slide.type === 'review') setTimeout(() => renderTimeline(el.querySelector('.rv-tl'), true), 50);
+  requestAnimationFrame(() => { el.style.display = 'flex'; requestAnimationFrame(() => el.classList.add('active')); });
+  currentSlide = slide.id;
+}
+
+function scoreTotals(){ let s = 0, m = 0; SLIDES.filter(x => x.type === 'decision').forEach(x => { const mx = Math.max.apply(null, x.buttons.map(b => b.score||0)); m += mx; if(decisions[x.id]) s += decisions[x.id].score; }); return { score:s, max:m }; }
+function reviewHTML(){
+  const t = scoreTotals();
+  let rows = '';
+  SLIDES.filter(x => x.type === 'decision').forEach(x => { const d = decisions[x.id]; rows += '<tr><td class="y">' + esc(x.when||'') + '</td><td>' + (d ? esc(d.choice) : '<i>not reached</i>') + '</td><td class="s">' + (d ? d.score + ' / ' + d.max : '—') + '</td></tr>'; });
+  return '<div class="rv-grid"><div class="rv-tl"><div class="tl-years"></div><div class="tl-lanes"></div></div>'
+    + '<div class="rv-list"><h3>Your decisions as ' + esc(ROUTE.name) + '</h3><table>' + rows + '</table>'
+    + '<div class="rv-score">Route score <span>' + t.score + ' / ' + t.max + '</span>' + (restarts ? ' &middot; game-overs: ' + restarts : '') + '</div>'
+    + '<div style="margin-top:1vh;color:#cdb98a;font-size:.85em">Lit dots are moments on the other five lives you passed on the way. Hover a dot to read it.</div></div></div>';
+}
+
+/* ---------- tracker (ACE Game Tracker, same web app as Time Warp V) ---------- */
+const KEY = 'ace_identity'; let identity = null;
+try { identity = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+function postScore(){
+  if(posted) return; posted = true; const t = scoreTotals();
+  const payload = { timestamp:new Date().toISOString(), game:TRACKER.game, period:identity?identity.period:'', firstName:identity?identity.firstName:'(anonymous)', lastName:identity?identity.lastName:'', studentId:identity?(identity.studentId||''):'',
+    status:'character_complete', score: t.score + '/' + t.max, restarts:restarts, timeSpent:Math.round((Date.now()-t0)/1000), path:ROUTE.name };
+  if(!TRACKER.url){ console.warn('[ACET] tracker not configured', payload); return; }
+  try { const ok = navigator.sendBeacon && navigator.sendBeacon(TRACKER.url, new Blob([JSON.stringify(payload)], { type:'text/plain' })); if(!ok) throw new Error('beacon refused'); }
+  catch(e){ try { fetch(TRACKER.url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(payload), keepalive:true }).catch(()=>{}); } catch(e2){} }
+}
+function clockIn(){
+  const w = document.createElement('div');
+  w.innerHTML = '<div style="position:fixed;inset:0;background:rgba(5,4,2,.94);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;">'
+    + '<div style="background:#14100a;border:3px solid #E8B547;border-radius:12px;padding:26px 32px;max-width:420px;width:90%;">'
+    + '<h2 style="color:#E8B547;letter-spacing:2px;margin:0 0 4px;font-family:Bangers,Impact,sans-serif;font-weight:normal;font-size:28px;">CLOCK IN</h2>'
+    + '<p style="color:#aaa;font-size:14px;margin:0 0 14px;">So your teacher knows you completed this.</p>'
+    + '<select id="acet-p" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;"><option value="">- class period -</option><option>Period 4</option><option>Period 5</option><option>Period 6</option></select>'
+    + '<input id="acet-f" placeholder="First name" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<input id="acet-l" placeholder="Last name" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<input id="acet-s" placeholder="Student ID number" inputmode="numeric" style="width:100%;padding:10px;font-size:16px;margin-bottom:14px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<button id="acet-go" disabled style="width:100%;padding:13px;font-size:18px;font-weight:bold;letter-spacing:2px;background:#2e7d32;color:#fff;border:none;border-radius:8px;cursor:pointer;opacity:.5;">START</button></div></div>';
+  document.body.appendChild(w);
+  const p = w.querySelector('#acet-p'), f = w.querySelector('#acet-f'), l = w.querySelector('#acet-l'), sid = w.querySelector('#acet-s'), go = w.querySelector('#acet-go');
+  function v(){ go.disabled = !(p.value && f.value.trim() && l.value.trim() && sid.value.trim()); go.style.opacity = go.disabled ? '.5' : '1'; }
+  [p, f, l, sid].forEach(el => el.addEventListener('input', v));
+  go.onclick = () => { identity = { period:p.value, firstName:f.value.trim(), lastName:l.value.trim(), studentId:sid.value.trim() }; try { localStorage.setItem(KEY, JSON.stringify(identity)); } catch(e){} w.remove(); t0 = Date.now(); };
+}
+window.ACETracker = { clearIdentity:function(){ try { localStorage.removeItem(KEY); } catch(e){} } };
+
+function toggleFullscreen(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+document.addEventListener('keydown', e => { if(e.key === 'f' || e.key === 'F') toggleFullscreen(); });
+window.addEventListener('load', () => { renderTimeline(document.getElementById('timeline'), false); if(TRACKER.url && !identity) clockIn(); if(SLIDES.length) goToSlide(SLIDES[0].id); });
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Warp VI: Dust and Dollars</title>
+<style>
+@font-face { font-family:'Bangers'; src:url(assets/Bangers.ttf) format('truetype'); font-display:swap; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; min-height:100%; background:#0b0905; font-family:'Bangers','Arial Black',Impact,sans-serif; overflow-x:hidden; }
+.screen { display:none; min-height:100vh; width:100%; position:relative; }
+.screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4vh 3vw; }
+.bg { position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 0%, rgba(232,181,71,.14), transparent 60%), linear-gradient(160deg,#1a1206 0%, #0b0905 55%, #050403 100%); }
+.bg::after { content:''; position:fixed; inset:0; background-image:repeating-linear-gradient(90deg, rgba(232,181,71,.035) 0 2px, transparent 2px 60px); }
+.dust { position:fixed; inset:0; z-index:1; pointer-events:none; background:url(assets/img/hen_boise.jpg) center/cover; opacity:.12; }
+.wrap { position:relative; z-index:2; text-align:center; width:100%; max-width:1150px; }
+h1 { font-size:clamp(2.6rem,8vw,5.5rem); color:#E8B547; letter-spacing:3px; text-shadow:0 0 26px rgba(232,181,71,.45), 3px 3px 0 #5a3d0a; line-height:1; }
+h2 { font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f5e9c8; letter-spacing:4px; margin-top:0.4vh; }
+.tag { font-family:Georgia,serif; font-style:italic; color:#bfa878; font-size:clamp(.85rem,1.6vw,1.05rem); margin:2.4vh auto 0; max-width:680px; line-height:1.6; }
+.tag b { color:#E8B547; font-style:normal; }
+.btn { display:inline-block; font-family:'Bangers',sans-serif; cursor:pointer; text-decoration:none; background:linear-gradient(#E8B547,#c9922b); color:#2a1c04; border:none; border-radius:6px; padding:1.9vh 6vw; font-size:clamp(1.3rem,3vw,2rem); letter-spacing:2px; margin:3.2vh 1vw 0; box-shadow:0 6px 0 #7a5f1a, 0 10px 22px rgba(0,0,0,.5); transition:transform .12s, box-shadow .12s; }
+.btn:hover { transform:translateY(-3px); box-shadow:0 9px 0 #7a5f1a,0 14px 30px rgba(232,181,71,.35); }
+.btn:active { transform:translateY(3px); box-shadow:0 3px 0 #7a5f1a; }
+.side-btns { display:flex; flex-wrap:wrap; gap:3vw; justify-content:center; margin-top:4vh; }
+.side-btn { flex:1 1 300px; max-width:420px; cursor:pointer; border:5px solid #E8B547; border-radius:14px; background:linear-gradient(160deg,#241c0a,#0d0a04); padding:4vh 3vw; transition:transform .15s, box-shadow .15s; box-shadow:inset 0 0 0 2px #7a5f1a, 0 10px 26px rgba(0,0,0,.6); }
+.side-btn:hover { transform:translateY(-5px); box-shadow:inset 0 0 0 2px #E8B547, 0 16px 38px rgba(232,181,71,.3); }
+.side-btn .st { font-size:clamp(1.8rem,4.5vw,3rem); color:#E8B547; letter-spacing:2px; }
+.side-btn .ss { font-family:Georgia,serif; font-style:italic; color:#cbb684; font-size:clamp(.8rem,1.5vw,1rem); margin-top:1vh; line-height:1.5; }
+.infobox { background:linear-gradient(160deg,#241c0a,#12100a); border:4px solid #E8B547; border-radius:12px; padding:4vh 5vw; max-width:840px; margin:0 auto; color:#f0e6cd; font-family:Georgia,serif; font-size:clamp(1rem,2vw,1.25rem); line-height:1.75; text-align:left; box-shadow:inset 0 0 0 2px #7a5f1a; }
+.title-screen { font-family:'Bangers'; color:#E8B547; font-size:clamp(1.6rem,4vw,2.6rem); letter-spacing:2px; margin-bottom:3vh; }
+.cards { display:flex; flex-wrap:wrap; gap:2.2vw; justify-content:center; margin-top:2vh; }
+.card { width:clamp(150px,20vw,215px); text-decoration:none; }
+.frame { border:5px solid #E8B547; border-radius:12px; background:linear-gradient(160deg,#241c0a,#0d0a04); padding:11px 11px 14px; box-shadow:inset 0 0 0 2px #7a5f1a, 0 8px 22px rgba(0,0,0,.6); transition:transform .16s, box-shadow .16s; position:relative; }
+.frame::before, .frame::after { content:'\2756'; position:absolute; top:3px; color:#E8B547; font-size:13px; opacity:.85; }
+.frame::before { left:7px; } .frame::after { right:7px; }
+.card:hover .frame { transform:translateY(-7px); box-shadow:inset 0 0 0 2px #E8B547, 0 16px 34px rgba(232,181,71,.32); }
+.photo { width:100%; aspect-ratio:1/1; object-fit:cover; border:3px solid #7a5f1a; border-radius:5px; display:block; filter:sepia(.25) contrast(1.05); }
+.name { font-family:'Bangers'; color:#E8B547; font-size:clamp(1rem,2vw,1.35rem); letter-spacing:1px; margin-top:9px; line-height:1.05; }
+.role { font-family:Georgia,serif; font-style:italic; color:#bfa878; font-size:clamp(.62rem,1.1vw,.78rem); margin-top:3px; }
+.back { position:fixed; top:14px; left:16px; z-index:5; font-family:'Bangers'; color:#E8B547; background:rgba(0,0,0,.5); border:2px solid #7a5f1a; border-radius:6px; padding:6px 16px; cursor:pointer; font-size:1rem; letter-spacing:1px; }
+.back:hover { background:rgba(232,181,71,.15); }
+.credit { position:fixed; bottom:6px; left:0; width:100%; text-align:center; font-family:Arial; font-size:.72rem; color:#6b5c3a; z-index:5; }
+.fs { position:fixed; top:14px; right:16px; z-index:5; font-family:Arial; color:#8a7a52; background:rgba(0,0,0,.4); border:1px solid #5a4d2f; border-radius:5px; padding:5px 10px; cursor:pointer; font-size:.78rem; }
+</style></head>
+<body>
+<div class="bg"></div><div class="dust"></div>
+<div class="credit">Time Warp VI &mdash; 11th Grade U.S. History &middot; Photographs: Library of Congress, FSA/OWI and Harris &amp; Ewing collections &middot; For educational use only.</div>
+<button class="fs" onclick="tf()">&#x26F6; Fullscreen</button>
+
+<div class="screen active" id="s0"><div class="wrap">
+  <h1>TIME WARP VI</h1>
+  <h2>DUST AND DOLLARS</h2>
+  <p class="tag">1929 to 1941. The Depression reached every life in America.<br>It did not reach them the same way, and it did not leave every one of them the same amount of choice.<br>
+    <b>Live six of those lives. Choose what they could actually choose.</b></p>
+  <button class="btn" onclick="show('s1')">Click Here to Play</button>
+</div></div>
+
+<div class="screen" id="s1"><div class="wrap">
+  <div class="infobox">In October 1929 the stock market fell and kept falling. By 1933 one worker in four had no job, five thousand banks had closed, and the price of wheat and cotton had dropped below what it cost to grow them. On the southern plains the sod that had been plowed for wheat began to blow.<br><br>
+    You will live as six real people, in the first person. Read each scene. At each decision, choose what you would do with what that person knew at the time. Some choices end the route early. A <b>game over</b> sends you back to that decision, not to the beginning.<br><br>
+    A timeline across the top of every route shows the other five lives moving while yours does. Watch it.<br><br>
+    <b>Finish at least two routes. Fill in the worksheet for one of them.</b></div>
+  <button class="btn" onclick="show('s2')">Choose a Side</button>
+</div></div>
+
+<div class="screen" id="s2"><div class="wrap">
+  <div class="title-screen">WHO WILL YOU BE?</div>
+  <div class="side-btns">
+    <div class="side-btn" onclick="show('s3')"><div class="st">THE DUST</div>
+      <div class="ss">The land, the fields and the camps. The people the weather and the price happened to.</div></div>
+    <div class="side-btn" onclick="show('s4')"><div class="st">THE DOLLARS</div>
+      <div class="ss">The bonus, the wage and the check. The people who went after the money and the ones who wrote the law.</div></div>
+  </div>
+</div></div>
+
+<div class="screen" id="s3"><button class="back" onclick="show('s2')">&#8592; Back</button><div class="wrap">
+  <div class="title-screen">THE DUST &mdash; Choose Your Life</div>
+  <div class="cards"><a href="henderson.html" class="card"><div class="frame"><img class="photo" src="assets/img/hen_storm_family.jpg" alt="Caroline Henderson"><div class="name">CAROLINE HENDERSON</div><div class="role">The ones who stayed</div></div></a><a href="thompson.html" class="card"><div class="frame"><img class="photo" src="assets/img/tho_mm.jpg" alt="Florence Owens Thompson"><div class="name">FLORENCE OWENS THOMPSON</div><div class="role">The face that belonged to everyone</div></div></a></div>
+</div></div>
+
+<div class="screen" id="s4"><button class="back" onclick="show('s2')">&#8592; Back</button><div class="wrap">
+  <div class="title-screen">THE DOLLARS &mdash; Choose Your Life</div>
+  <div class="cards"><a href="waters.html" class="card"><div class="frame"><img class="photo" src="assets/img/wat_capitolsteps.jpg" alt="Walter Waters"><div class="name">WALTER WATERS</div><div class="role">Commander of the Bonus Army</div></div></a><a href="dollinger.html" class="card"><div class="frame"><img class="photo" src="assets/img/dol_auxiliary.jpg" alt="Genora Johnson Dollinger"><div class="name">GENORA JOHNSON DOLLINGER</div><div class="role">Captain of the Women's Emergency Brigade</div></div></a><a href="perkins.html" class="card"><div class="frame"><img class="photo" src="assets/img/per_portrait.jpg" alt="Frances Perkins"><div class="name">FRANCES PERKINS</div><div class="role">The room where it gets written</div></div></a></div>
+</div></div>
+
+<audio id="m-hub" loop preload="auto"><source src="assets/sfx/wind.wav" type="audio/wav"></audio>
+<script>
+function play(){ var a=document.getElementById('m-hub'); if(a){ a.volume=0.3; a.play().catch(function(){}); } }
+function show(id){ document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); }); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); play(); }
+function tf(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+var unlocked=false; document.addEventListener('click', function(){ if(unlocked)return; play(); unlocked=true; });
+document.addEventListener('keydown', function(e){ if(e.key==='f'||e.key==='F') tf(); });
+var params=new URLSearchParams(location.search); if(params.get('back')==='1') show('s2');
+</script>
+</body></html>

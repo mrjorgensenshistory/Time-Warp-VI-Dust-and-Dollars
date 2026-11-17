@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Warp VI — Florence Owens Thompson</title>
+<style>
+@font-face { font-family:'Bangers'; src:url(assets/Bangers.ttf) format('truetype'); font-display:swap; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New Roman', serif; overflow:hidden; height:100vh; width:100vw; }
+
+/* ---------- shared timeline bar ---------- */
+#timeline { position:fixed; top:0; left:0; width:100vw; height:13vh; z-index:50;
+  background:linear-gradient(#141008, #0b0905); border-bottom:2px solid #3a2d14; }
+.tl-wrap { position:relative; height:100%; padding:0.9vh 2vw 0.6vh 11vw; }
+.tl-years { position:absolute; left:11vw; right:2vw; top:0.6vh; height:1.6vh; }
+.tl-year { position:absolute; transform:translateX(-50%); font-family:'Bangers', Impact, sans-serif; letter-spacing:1px;
+  font-size:clamp(.55rem, 1.25vh, .85rem); color:#8a7748; }
+.tl-year.hot { color:#E8B547; }
+.tl-lanes { position:absolute; left:11vw; right:2vw; top:2.6vh; bottom:0.5vh; display:flex; flex-direction:column; justify-content:space-between; }
+.tl-lane { position:relative; height:1.5vh; }
+.tl-lane .nm { position:absolute; right:calc(100% + 0.8vw); top:50%; transform:translateY(-50%); white-space:nowrap; text-align:right;
+  font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; font-size:clamp(.6rem, 1.45vh, .9rem); color:#8c7a52; opacity:.9; }
+.tl-lane.me .nm { color:var(--c); opacity:1; text-shadow:0 0 8px var(--c); }
+.tl-lane .ln { position:absolute; left:0; right:0; top:50%; height:2px; background:#2b2213; transform:translateY(-50%); }
+.tl-lane .fill { position:absolute; left:0; top:50%; height:2px; width:0; background:var(--c); transform:translateY(-50%); opacity:.75; transition:width .8s ease; }
+.tl-ev { position:absolute; top:50%; width:1.1vh; height:1.1vh; border-radius:50%; transform:translate(-50%,-50%);
+  background:#2b2213; border:1px solid #4a3b1b; transition:all .5s ease; }
+.tl-ev.lit { background:var(--c); border-color:#fff3d0; box-shadow:0 0 7px var(--c); }
+.tl-ev.lit.fresh { animation:pop .9s ease; }
+.tl-all { position:absolute; top:-0.3vh; bottom:-0.3vh; width:2px; background:#2b2213; transform:translateX(-50%); transition:background .5s; }
+.tl-all.lit { background:#E8B547; box-shadow:0 0 6px #E8B547; }
+.tl-me { position:absolute; top:50%; width:1.7vh; height:1.7vh; border-radius:50%; transform:translate(-50%,-50%);
+  background:var(--c); border:2px solid #fff6dd; box-shadow:0 0 12px var(--c), 0 0 24px var(--c); z-index:3; transition:left .8s ease; }
+@keyframes pop { 0%{transform:translate(-50%,-50%) scale(1)} 40%{transform:translate(-50%,-50%) scale(2.1)} 100%{transform:translate(-50%,-50%) scale(1)} }
+#tl-toast { position:fixed; top:13.6vh; right:1.5vw; z-index:60; max-width:36vw; background:rgba(12,9,4,.92); border:1px solid #6b5728; border-left:5px solid var(--tc,#E8B547);
+  border-radius:6px; padding:1vh 1.2vw; font-size:clamp(.7rem,1.5vh,.95rem); line-height:1.35; color:#f1e8d2; opacity:0; transform:translateY(-8px); transition:opacity .4s, transform .4s; pointer-events:none; }
+#tl-toast.show { opacity:1; transform:translateY(0); }
+#tl-toast b { font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; color:var(--tc,#E8B547); font-weight:normal; }
+
+/* ---------- slides ---------- */
+#game { position:fixed; top:13vh; left:0; width:100vw; height:87vh; overflow:hidden; }
+.slide { display:none; position:absolute; inset:0; opacity:0; transition:opacity .6s ease; }
+.slide.active { display:flex; flex-direction:column; opacity:1; }
+.slide-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; filter:sepia(.25) contrast(1.05); }
+.slide-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,6,3,.82) 0%, rgba(8,6,3,.55) 55%, rgba(8,6,3,.35) 100%); }
+.slide-content { position:relative; z-index:1; padding:2.4vh 3vw; flex:1; display:flex; flex-direction:column; max-width:100%; }
+.slide-date { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; color:#E8B547; font-size:clamp(.8rem,2vh,1.15rem); margin-bottom:.4vh; opacity:.9; }
+.slide-title { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.4rem,4.2vh,2.6rem); line-height:1.05; margin-bottom:1.2vh; color:#fff4dc; text-shadow:2px 2px 0 #000, 0 0 18px rgba(0,0,0,.8); }
+.text-box { max-width:56%; font-size:clamp(.82rem,2.05vh,1.12rem); line-height:1.5; color:#f3ead6; text-shadow:0 1px 3px #000, 0 0 10px #000; }
+.text-line { margin-bottom:.75em; }
+.text-line i { color:#f6d990; }
+.reveal-hidden { opacity:0 !important; transform:translateY(8px); transition:opacity .45s ease, transform .45s ease; }
+.reveal-hidden.revealed { opacity:1 !important; transform:translateY(0); }
+.photo { position:absolute; right:2.5vw; top:3vh; max-width:38vw; max-height:62vh; z-index:2; text-align:right; }
+.photo img { max-width:100%; max-height:58vh; border:3px solid #3a2d14; box-shadow:0 8px 30px rgba(0,0,0,.7); filter:sepia(.15) contrast(1.04); display:inline-block; }
+.photo .cap { font-family:Arial, sans-serif; font-size:clamp(.55rem,1.3vh,.72rem); color:#9c8a5e; margin-top:.5vh; line-height:1.3; max-width:38vw; }
+.buttons { position:absolute; bottom:3vh; left:0; right:0; display:flex; justify-content:center; gap:1.4vw; z-index:3; padding:0 3vw; flex-wrap:wrap; }
+.btn { background:rgba(245,233,200,.9); color:#1b1408; border:2px solid #3a2d14; border-radius:6px; padding:1.4vh 2vw; font-family:'Bangers', Impact, sans-serif;
+  letter-spacing:1px; font-size:clamp(.8rem,2vh,1.1rem); cursor:pointer; min-width:12vw; max-width:30vw; text-align:center; line-height:1.15;
+  box-shadow:0 4px 0 #6b5728, 0 8px 18px rgba(0,0,0,.5); transition:transform .12s, box-shadow .12s; }
+.btn:hover { transform:translateY(-3px); box-shadow:0 7px 0 #6b5728, 0 12px 24px rgba(232,181,71,.3); background:#fff8e6; }
+.btn:active { transform:translateY(2px); box-shadow:0 2px 0 #6b5728; }
+.decision-slide .btn { min-width:18vw; padding:1.8vh 1.8vw; font-size:clamp(.78rem,1.9vh,1.02rem); }
+.decision-slide .slide-title { color:#E8B547; }
+
+/* intro */
+.intro-slide .text-box { max-width:60%; }
+.intro-slide .slide-title { font-size:clamp(2rem,6vh,3.6rem); color:#E8B547; }
+
+/* game over: plain card, no photo, no narrator */
+.gameover-slide .slide-bg { filter:none; }
+.gameover-slide .slide-content { align-items:center; justify-content:center; }
+.gameover-slide .slide-title { color:#ff6a4a; font-size:clamp(2rem,6vh,3.6rem); text-align:center; animation:shake .5s ease; }
+.gameover-slide .text-box { max-width:60%; text-align:center; background:rgba(0,0,0,.55); border:2px solid #5a2a1a; border-radius:8px; padding:2vh 2vw; font-family:'Courier New', monospace; color:#ffd9cc; }
+.gameover-slide .btn { border-color:#ff6a4a; color:#8a1f0e; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px)} 40%{transform:translateX(10px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+
+/* reveal */
+.reveal-slide .slide-title { color:#E8B547; }
+.reveal-slide .text-box { max-width:58%; }
+
+/* review */
+.review-slide .slide-content { padding:1.6vh 3vw; }
+.review-slide .slide-title { color:#E8B547; font-size:clamp(1.4rem,4vh,2.4rem); margin-bottom:.6vh; }
+.rv-grid { display:grid; grid-template-columns:1fr 1fr; gap:2vw; flex:1; min-height:0; }
+.rv-tl { position:relative; background:rgba(0,0,0,.45); border:1px solid #3a2d14; border-radius:8px; padding:1.4vh 1.2vw 1vh 9vw; }
+.rv-tl .tl-years { left:9vw; right:1.2vw; top:.8vh; }
+.rv-tl .tl-lanes { left:9vw; right:1.2vw; top:3.2vh; bottom:1vh; }
+.rv-tl .tl-lane { height:2.2vh; }
+.rv-tl .tl-ev { width:1.4vh; height:1.4vh; }
+.rv-tl .tl-ev .lab { position:absolute; left:50%; top:120%; transform:translateX(-50%); white-space:nowrap; font-family:Arial, sans-serif; font-size:clamp(.45rem,1.05vh,.62rem); color:#cdb98a; opacity:0; pointer-events:none; }
+.rv-tl .tl-ev.alt .lab { top:auto; bottom:120%; }
+.rv-tl .tl-ev.lit.showlab .lab { opacity:.85; }
+.rv-tl .tl-ev .full { position:absolute; left:50%; bottom:150%; transform:translateX(-50%); width:22vw; white-space:normal; background:rgba(12,9,4,.96); border:1px solid #6b5728; border-radius:5px; padding:.6vh .7vw; font-family:Georgia, serif; font-size:clamp(.6rem,1.4vh,.8rem); color:#f1e8d2; opacity:0; pointer-events:none; z-index:9; }
+.rv-tl .tl-ev.lit:hover .full { opacity:1; }
+.rv-tl .tl-ev.lit:hover { z-index:10; }
+.rv-list { background:rgba(0,0,0,.45); border:1px solid #3a2d14; border-radius:8px; padding:1.4vh 1.4vw; overflow:auto; font-size:clamp(.68rem,1.65vh,.92rem); line-height:1.35; }
+.rv-list h3 { font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; color:#E8B547; font-weight:normal; font-size:clamp(.9rem,2.3vh,1.3rem); margin-bottom:.6vh; }
+.rv-list table { width:100%; border-collapse:collapse; }
+.rv-list td { padding:.45vh .4vw; border-top:1px solid #2b2213; vertical-align:top; }
+.rv-list td.y { color:#E8B547; font-family:'Bangers', Impact, sans-serif; letter-spacing:1px; white-space:nowrap; }
+.rv-list td.s { text-align:right; white-space:nowrap; color:#f6d990; }
+.rv-score { margin-top:1vh; font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.1rem,3vh,1.7rem); color:#fff4dc; }
+.rv-score span { color:#E8B547; }
+.review-slide .buttons { bottom:1.6vh; }
+
+#fullscreen-btn { position:fixed; top:.6vh; right:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; }
+#fullscreen-btn:hover { opacity:1; }
+#home-btn { position:fixed; top:.6vh; left:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; text-decoration:none; }
+#home-btn:hover { opacity:1; }
+</style>
+</head>
+<body>
+<div id="timeline"><div class="tl-wrap"><div class="tl-years" id="tl-years"></div><div class="tl-lanes" id="tl-lanes"></div></div></div>
+<div id="tl-toast"></div>
+<a id="home-btn" href="index.html?back=1">&#8592; Hub</a>
+<button id="fullscreen-btn" onclick="toggleFullscreen()">&#x26F6; Fullscreen</button>
+<div id="game"></div>
+<audio id="bg-music" loop preload="auto"><source src="assets/sfx/wind.wav" type="audio/wav"></audio>
+
+<script>
+const ROUTE = {"name": "Florence Owens Thompson", "short": "THOMPSON", "lane": "thompson", "color": "#8FB3C9"};
+const LANES = [{"lane": "henderson", "short": "HENDERSON", "color": "#D9A441", "name": "Caroline Henderson"}, {"lane": "thompson", "short": "THOMPSON", "color": "#8FB3C9", "name": "Florence Owens Thompson"}, {"lane": "waters", "short": "WATERS", "color": "#8FA86B", "name": "Walter Waters"}, {"lane": "dollinger", "short": "DOLLINGER", "color": "#D0514F", "name": "Genora Johnson Dollinger"}, {"lane": "perkins", "short": "PERKINS", "color": "#A292D6", "name": "Frances Perkins"}, {"lane": "cobb", "short": "COBB", "color": "#777", "name": "cobb"}];
+const EVENTS = [{"id": "crash", "lane": "all", "date": "1929-10", "when": "Oct 1929", "label": "The stock market crashes."}, {"id": "cleo", "lane": "thompson", "date": "1931-04", "when": "Spring 1931", "label": "Cleo Owens dies of tuberculosis. Florence has six children and a seventh coming."}, {"id": "camphill", "lane": "cobb", "date": "1931-07", "when": "Jul 1931", "label": "Camp Hill, Alabama: the sheriff's men fire on the Sharecroppers' Union."}, {"id": "wheat38", "lane": "henderson", "date": "1931-08", "when": "Aug 1931", "label": "Wheat sells for 38 cents a bushel, less than it cost to grow."}, {"id": "senate", "lane": "waters", "date": "1932-06", "when": "Jun 17, 1932", "label": "The Senate kills the bonus bill, 62 to 18. Ten thousand veterans sing 'America' and walk back to camp."}, {"id": "anacostia", "lane": "waters", "date": "1932-07", "when": "Jul 28, 1932", "label": "The Army clears the Bonus Army out of Washington. The camp at Anacostia burns."}, {"id": "winterwheat", "lane": "henderson", "date": "1932-08", "when": "Aug 1932", "label": "Caroline Henderson decides whether to plant winter wheat at all."}, {"id": "reeltown", "lane": "cobb", "date": "1932-12", "when": "Dec 19, 1932", "label": "Reeltown, Alabama: deputies come for a union man's livestock. Ned Cobb is standing in the road."}, {"id": "bank", "lane": "all", "date": "1933-03", "when": "Mar 6, 1933", "label": "Every bank in the country closes for the bank holiday."}, {"id": "sworn", "lane": "perkins", "date": "1933-03", "when": "Mar 5, 1933", "label": "Frances Perkins is sworn in, the first woman in a cabinet."}, {"id": "dustny", "lane": "henderson", "date": "1934-05", "when": "May 1934", "label": "A plains dust storm darkens New York at noon."}, {"id": "blacksun", "lane": "henderson", "date": "1935-04", "when": "Apr 14, 1935", "label": "Black Sunday. Forty minutes of total darkness in the Oklahoma panhandle."}, {"id": "ssa", "lane": "perkins", "date": "1935-08", "when": "Aug 14, 1935", "label": "Social Security is signed. Farm and domestic workers are left out."}, {"id": "bonuspaid", "lane": "waters", "date": "1936-01", "when": "Jan 1936", "label": "Congress pays the bonus over the President's veto. $580 a man, on average."}, {"id": "camera", "lane": "thompson", "date": "1936-03", "when": "Mar 1936", "label": "A woman with a government camera stops at the pea-pickers' camp at Nipomo."}, {"id": "letters", "lane": "henderson", "date": "1936-05", "when": "May 1936", "label": "'Letters from the Dust Bowl' runs in the Atlantic Monthly."}, {"id": "sitdown", "lane": "dollinger", "date": "1936-12", "when": "Dec 30, 1936", "label": "Flint: the men sit down inside Fisher Body No. 1 and refuse to leave."}, {"id": "gmsigns", "lane": "dollinger", "date": "1937-02", "when": "Feb 11, 1937", "label": "General Motors signs. The Women's Emergency Brigade held the line."}, {"id": "court", "lane": "perkins", "date": "1937-05", "when": "May 24, 1937", "label": "The Supreme Court upholds Social Security, 7 to 2."}, {"id": "flsa", "lane": "perkins", "date": "1938-06", "when": "Jun 25, 1938", "label": "Fair Labor Standards Act: 25 cents an hour, 44 hours, no child labor."}, {"id": "impeach", "lane": "perkins", "date": "1939-01", "when": "Jan 1939", "label": "A congressman files to impeach Frances Perkins."}, {"id": "edwards", "lane": "thompson", "date": "1941-11", "when": "Nov 24, 1941", "label": "The Supreme Court strikes down California's law against bringing in poor migrants."}, {"id": "war", "lane": "all", "date": "1941-12", "when": "Dec 1941", "label": "War orders arrive. The Depression ends."}];
+const SLIDES = [{"id": "intro0", "type": "intro", "date": "1931-04", "title": "FLORENCE OWENS", "body": ["Born Florence Leona Christie, September 1, 1903, in the Cherokee Nation, Indian Territory. It is Oklahoma now. I am Cherokee, by my own account and my family's.", "I married Cleo Owens on Valentine's Day, 1921. I was seventeen. We came to California in 1926, to Oroville, for the sawmill and the farm work in the Sacramento Valley. That was years before anybody out here had heard of a dust bowl.", "It is the spring of 1931. Cleo has tuberculosis. I am twenty-seven. I have five children and I am carrying the sixth.", "I pick what is ripe. Cotton, peas, whatever it is. I can pick four or five hundred pounds of cotton in a day.", "Nobody has ever taken my picture."], "buttons": [{"text": "Begin", "target": "cleo"}], "when": "Spring 1931", "img": "assets/img/tho_mm.jpg", "img_key": "tho_mm"}, {"id": "cleo", "type": "story", "date": "1931-05", "title": "SPRING 1931", "body": ["Cleo dies in the spring. Tuberculosis. He is thirty-three.", "There is no money for a stone. There is no money for a week off.", "I work the fields by day and a restaurant at night. The older children watch the younger ones.", "Katherine is born six months after her father is buried.", "Six children. Twenty-eight years old. A car that runs most days."], "buttons": [{"text": "Continue", "target": "d_back"}], "when": "Spring 1931", "bg": "assets/img/tho_peahome2.jpg"}, {"id": "d_back", "type": "decision", "date": "1931-10", "title": "GO BACK, OR STAY", "body": ["My mother is in Oklahoma. There is a farm there, and relatives, and no work.", "Here there is work. Cotton in the fall, peas in the winter, beets and lettuce in between. It pays by the pound and it pays little, but it pays.", "Cleo's people are here too, at Oroville.", "The children have never seen Oklahoma."], "buttons": [{"text": "Stay. Fields by day, the restaurant at night, and the crops wherever they are", "target": "bank33", "score": 2}, {"text": "Take the children back to my mother in Oklahoma", "target": "bank33", "score": 1}, {"text": "Hop a northbound freight with all six children. It is free", "target": "go_back", "score": 0}], "when": "October 1931", "bg": "assets/img/tho_blythe.jpg"}, {"id": "go_back", "type": "gameover", "date": "1931-10", "title": "THE BRAKEMAN", "body": ["Six children, one baby, one boxcar.", "The brakeman at Marysville has an opinion about it.", "The opinion is the whole family on the platform at two in the morning with the baby.", "The freight leaves without us. The car is forty miles back where I left it."], "buttons": [{"text": "Back to the decision", "target": "d_back"}], "when": "October 1931"}, {"id": "bank33", "type": "story", "date": "1933-03", "title": "A RADIO IN A STORE", "body": ["March 1933. The radio in the store at Shafter says the new President has closed every bank in the country.", "I have never had money in a bank. Nobody in this camp has. The store runs a tab against the picking, and the tab does not close.", "The growers say they cannot get cash to pay us. We were not being paid much cash before.", "The banks open again in a week. For us nothing opens and nothing closes.", "Jim Hill is here now. He is a butcher from Los Angeles. He is good to the children."], "buttons": [{"text": "Continue", "target": "strike"}], "when": "March 1933", "bg": "assets/img/tho_peahome1.jpg"}, {"id": "strike", "type": "story", "date": "1933-10", "title": "THE COTTON STRIKE", "body": ["October 1933. Thousands of cotton pickers walk out of the fields of the San Joaquin Valley. The growers are offering sixty cents a hundred pounds. The pickers want a dollar.", "The growers put the strikers off the ranch camps. The strikers build their own camp at Corcoran, thousands of people in a bare field.", "On October 10, at Pixley and at Arvin, growers fire into crowds of strikers. Three people are dead.", "Four hundred pounds a day at sixty cents is two dollars and forty cents. At seventy-five it is three dollars.", "The pickets walk the edge of the field we are camped beside."], "buttons": [{"text": "Continue", "target": "d_strike"}], "when": "October 1933", "bg": "assets/img/tho_blythe.jpg"}, {"id": "d_strike", "type": "decision", "date": "1933-10", "title": "SIXTY CENTS A HUNDRED", "body": ["The picket captain says nobody picks until the price moves.", "The ranch foreman says anybody who does not pick is off the place by dark.", "Six children eat on what I pick.", "The state is sending men to settle it. Nobody knows when."], "buttons": [{"text": "Stay out of the field until it settles. Fifteen cents a hundred is the difference between eating and not", "target": "highway", "score": 2}, {"text": "Keep picking at sixty. Children do not strike", "target": "highway", "score": 1}], "when": "October 1933", "bg": "assets/img/tho_blythe.jpg"}, {"id": "highway", "type": "story", "date": "1934-06", "title": "HIGHWAY 99", "body": ["The strike settles at seventy-five cents. The men who fired at Pixley go to trial and go free.", "We follow the crops. Beets in the Imperial Valley. Peas on the coast. Lettuce in the Pajaro Valley. Cotton back here in the fall.", "Katherine is three. Norma comes in March of next year.", "Every town on Highway 99 has a word for people in old cars with a mattress on top. A newspaperman at Paso Robles made it up out of the license plates.", "I have not lived in Oklahoma since 1926. The word does not care."], "buttons": [{"text": "Continue", "target": "d_label"}], "when": "Summer 1934", "bg": "assets/img/tho_towardla.jpg", "img": "assets/img/tho_blythe.jpg", "img_key": "tho_blythe"}, {"id": "d_label", "type": "decision", "date": "1935-08", "title": "THE WORD", "body": ["A gas station outside Bakersfield.", "The man at the pump looks at the car, the mattress, the children, and says the word. He says it to Jim, not to me, as if I could not hear.", "The children can hear.", "In Los Angeles the police chief is talking about putting officers at the state line to turn back people who look like us. In February he will do it."], "buttons": [{"text": "Say nothing. Pay for the gas. The children are listening", "target": "nipomo", "score": 2}, {"text": "Tell him we have been in California since 1926, longer than his pump", "target": "nipomo", "score": 1}], "when": "August 1935", "bg": "assets/img/tho_towardla.jpg"}, {"id": "nipomo", "type": "story", "date": "1936-03", "title": "NIPOMO", "body": ["March 1936. We are coming up from the beet fields in the Imperial Valley, headed for the lettuce at Watsonville.", "Just past Nipomo, on Highway 101, the timing chain in the Hudson lets go. We coast into the pea-pickers' camp beside the road.", "The pea crop is frozen. Two weeks of sleet and rain, then rust. There are two or three thousand people in this camp and no peas to pick.", "Leroy and Troy pull the timing chain. While they are at it, they put a hole in the radiator.", "Some people in this camp have sold their tents to buy food."], "buttons": [{"text": "Continue", "target": "d_car"}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg", "img": "assets/img/tho_peahome1.jpg", "img_key": "tho_peahome1"}, {"id": "d_car", "type": "decision", "date": "1936-03", "title": "THE RADIATOR", "body": ["The timing chain can be fixed in Nipomo. The radiator has a hole in it now.", "Jim has a little money. It is food money.", "Watsonville is a hundred and sixty miles north and the lettuce does not wait.", "Seven children. One car."], "buttons": [{"text": "Send the boys to walk the radiator into Nipomo on a hand wagon, and wait", "target": "camera", "score": 2}, {"text": "Pay a man in the camp to patch it, with the food money", "target": "camera", "score": 1}, {"text": "Fill it with ditch water and drive for Watsonville tonight", "target": "go_car", "score": 0}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg"}, {"id": "go_car", "type": "gameover", "date": "1936-03", "title": "STEAM", "body": ["Twelve miles.", "The needle. Then the steam.", "The Hudson stops on the grade north of Nipomo with seven children in it and the pea crop frozen on both sides of the road.", "The ditch water is behind us. So is the camp."], "buttons": [{"text": "Back to the decision", "target": "d_car"}], "when": "March 1936"}, {"id": "camera", "type": "story", "date": "1936-03", "title": "A GOVERNMENT CAR", "body": ["The boys and Jim take the radiator into Nipomo on a hand wagon. I sit under the lean-to with the three youngest. Katherine, Ruby, and the baby.", "A car pulls off the highway. A woman gets out with a camera the size of a shoebox. The car has a government seal on the door.", "She does not ask my name. She asks my age. Thirty-two.", "She says the pictures are to help the people in the camp. She says she will not sell them. She says she will send me a copy.", "She is already working closer."], "buttons": [{"text": "Continue", "target": "d_camera"}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg", "img": "assets/img/tho_nursing.jpg", "img_key": "tho_nursing"}, {"id": "d_camera", "type": "decision", "date": "1936-03", "title": "THE CAMERA", "body": ["The baby is asleep. Ruby and Katherine turn their faces into my shoulders.", "Nobody has ever taken my picture.", "Do I let her?"], "buttons": [{"text": "Let her. She says it will help the people here", "target": "allowed", "score": 2}, {"text": "Turn my face away, and tell the children to turn theirs", "target": "refused", "score": 2}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg"}, {"id": "allowed", "type": "story", "date": "1936-03", "title": "SIX OR SEVEN FRAMES", "body": ["She makes six or seven exposures in a few minutes, working closer each time, from the same side.", "On the last one the baby is asleep against me and my hand is at my face.", "She does not ask where we came from or where we are going. She does not write down my name. She writes down that we sold our tires for food. We did not. The only tires we have are on the Hudson.", "She gets in the government car and drives north toward Berkeley.", "It is not a big deal. The radiator is a big deal."], "buttons": [{"text": "Continue", "target": "news"}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg", "img": "assets/img/tho_mm_thumb.jpg", "img_key": "tho_mm_thumb"}, {"id": "refused", "type": "story", "date": "1936-03", "title": "SIX OR SEVEN FRAMES", "body": ["I turn my face away. She has what she has.", "She does not ask where we came from or where we are going. She does not write down my name. She writes down that we sold our tires for food. We did not. The only tires we have are on the Hudson.", "She says again that she will send a copy, gets in the government car, and drives north toward Berkeley.", "It is not a big deal. The radiator is a big deal."], "buttons": [{"text": "Continue", "target": "news"}], "when": "March 1936", "bg": "assets/img/tho_tent.jpg", "img": "assets/img/tho_fileprint.jpg", "img_key": "tho_fileprint"}, {"id": "news", "type": "story", "date": "1936-03", "title": "THE SAN FRANCISCO NEWS", "body": ["March 10. The San Francisco News prints two of the pictures. <i>Ragged, Hungry, Broke, Harvest Workers Live in Squalor.</i>", "March 11. The one with my face. The editorial asks what the New Deal means to this mother and her children.", "Washington rushes twenty thousand pounds of food to the camp at Nipomo.", "We left two days before. The car is fixed. We are picking lettuce at Watsonville.", "Nobody in that camp knows my name. The newspaper does not know it either."], "buttons": [{"text": "Continue", "target": "everywhere"}], "when": "March 10, 1936", "bg": "assets/img/tho_tent.jpg", "img": "assets/img/tho_teen.jpg", "img_key": "tho_teen"}, {"id": "everywhere", "type": "story", "date": "1937-06", "title": "THE FACE", "body": ["The picture is in magazines. It is on posters. It is in the argument for camps and for relief and for the farm bill.", "People who see it say it says something about them.", "Katherine, who is in it, says: <i>We were ashamed of it. We didn't want no one to know who we were.</i>", "No copy ever comes. No money ever comes. The picture belongs to the government, and the government gives it to anyone who asks.", "Jim and I are in Shafter when there is cotton, and on the road when there is not."], "buttons": [{"text": "Continue", "target": "d_name"}], "when": "1937", "bg": "assets/img/tho_peahome2.jpg", "img": "assets/img/tho_mm.jpg", "img_key": "tho_mm"}, {"id": "d_name", "type": "decision", "date": "1938-05", "title": "THE NAME", "body": ["Nobody knows the woman in the picture is me.", "If I say so, every grower from Bakersfield to Salinas knows my face before I get to the scale. The children get the word at school with my name attached to it.", "If I say nothing, the picture goes on being somebody's idea of us, forever, with nobody's name on it."], "buttons": [{"text": "Keep the name. Let the picture belong to whoever wants it", "target": "edwards", "score": 2}, {"text": "Write to the newspaper and tell them who I am", "target": "edwards", "score": 1}, {"text": "Write to Washington for my share of the picture", "target": "go_name", "score": 0}], "when": "1938", "bg": "assets/img/tho_peahome2.jpg"}, {"id": "go_name", "type": "gameover", "date": "1938-05", "title": "THE CALENDAR", "body": ["Resettlement Administration, Washington, D.C.", "Reply: the photograph is the property of the United States government. There is no share.", "1938.", "1939.", "1940."], "buttons": [{"text": "Back to the decision", "target": "d_name"}], "when": "May 1938"}, {"id": "edwards", "type": "story", "date": "1941-11", "title": "THE LAW", "body": ["In 1937 California made it a crime to bring a poor person into the state. In 1939 and 1940 they prosecute people for bringing in their own relatives.", "On November 24, 1941, the Supreme Court strikes that law down. Nine to nothing.", "Two weeks later the country is at war. The shipyards, the canneries, the hospitals are hiring anybody who can stand up.", "<i>I worked in hospitals, I tended bar, I worked in the field, so I done a little bit of everything to make a living for my kids.</i>", "<i>We survived, let's put it that way.</i>"], "buttons": [{"text": "Continue", "target": "modesto78"}], "when": "November 1941", "bg": "assets/img/tho_towardla.jpg", "img": "assets/img/tho_towardla.jpg", "img_key": "tho_towardla"}, {"id": "modesto78", "type": "story", "date": "1941-12", "title": "MODESTO", "body": ["I am seventy-four years old. I live in a trailer in Modesto, Space 24.", "The picture is on the covers of books. It is in museums. A print of it will sell for more money than I earned in my life.", "A reporter from the Modesto Bee has found out who the woman in the picture is. He is at the door.", "Forty-two years."], "buttons": [{"text": "Continue", "target": "d_reporter"}], "when": "1978", "bg": "assets/img/tho_peahome1.jpg", "img": "assets/img/tho_mm.jpg", "img_key": "tho_mm"}, {"id": "d_reporter", "type": "decision", "date": "1941-12", "title": "THE REPORTER", "body": ["He wants the story. He wants to put my name on the picture at last."], "buttons": [{"text": "Tell him everything, including what I think of it", "target": "words", "score": 2}, {"text": "Send him away. The name has been mine for forty-two years", "target": "words", "score": 1}, {"text": "Ask him what the paper pays for the story", "target": "go_reporter", "score": 0}], "when": "1978", "bg": "assets/img/tho_peahome1.jpg"}, {"id": "go_reporter", "type": "gameover", "date": "1941-12", "title": "THE RATE", "body": ["The Modesto Bee's rate for an interview with the subject of the most reproduced photograph in American history:", "The same as for anybody else.", "Nothing."], "buttons": [{"text": "Back to the decision", "target": "d_reporter"}], "when": "December 1941"}, {"id": "words", "type": "story", "date": "1941-12", "title": "FIGHTING MAD", "body": ["The wire services pick it up. The headline says <i>Woman Fighting Mad Over Famous Depression Photo.</i>", "What I said:", "<i>I wish she hadn't taken my picture.</i>", "<i>I can't get a penny out of it.</i>", "<i>She didn't ask my name. She said she wouldn't sell the pictures. She said she'd send me a copy. She never did.</i>"], "buttons": [{"text": "What happened to Florence Owens Thompson", "target": "reveal"}], "when": "1978", "bg": "assets/img/tho_peahome1.jpg", "img": "assets/img/tho_mm_thumb.jpg", "img_key": "tho_mm_thumb"}, {"id": "reveal", "type": "reveal", "date": "1941-12", "title": "WHAT HAPPENED TO FLORENCE OWENS THOMPSON", "body": ["Florence Owens Thompson settled in Modesto in 1945 and later married a hospital administrator, George Thompson. She had ten children in all.", "Dorothea Lange wrote in 1960 that she did not ask her name or her history. Thompson's children say Lange promised the pictures would not be sold. Lange's notes say the family had sold its tires for food; her son Troy said they had none to sell. The record holds both accounts.", "In 1983, after a stroke, her care cost more than the family had. Her son Troy asked the public for help. More than two thousand letters came, and more than thirty-five thousand dollars.", "She died September 16, 1983, at eighty. Her gravestone reads <i>Migrant Mother: A Legend of the Strength of American Motherhood.</i>", "In 1998 the picture went on a postage stamp, and a single print sold at auction for $244,500. The photograph is public property. Neither she nor Lange was ever paid for it."], "buttons": [{"text": "See the whole decade", "target": "review"}], "when": "The record", "img": "assets/img/tho_mm.jpg", "img_key": "tho_mm"}, {"id": "review", "type": "review", "date": "1941-12", "when": "", "title": "THE WHOLE DECADE", "body": [], "buttons": [{"text": "Choose your next life", "target": "HOME"}]}];
+const CREDITS = {"hen_storm_family": "Arthur Rothstein, Cimarron County, Oklahoma, April 1936. Library of Congress, FSA/OWI.", "hen_buried": "Arthur Rothstein, buried farm machinery, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_boise": "Arthur Rothstein, dust storm approaching Boise City, Oklahoma, April 1936. Library of Congress.", "hen_abandoned": "Arthur Rothstein, an abandoned farm, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_erosion": "Arthur Rothstein, wind erosion, Cimarron County, Oklahoma, April 1936. Library of Congress.", "hen_contour": "Dorothea Lange, contour plowing, Texas panhandle, June 1938. Library of Congress.", "hen_implements": "Arthur Rothstein, buried farm implements, Oklahoma, April 1936. Library of Congress.", "tho_mm": "Dorothea Lange, Nipomo, California, March 1936. Library of Congress, FSA/OWI.", "tho_mm_thumb": "Dorothea Lange, Nipomo, March 1936, unretouched print showing the thumb. Library of Congress.", "tho_tent": "Dorothea Lange, pea-pickers' camp, Nipomo, March 1936. Library of Congress.", "tho_nursing": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_teen": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_fileprint": "Dorothea Lange, Nipomo, March 1936. Library of Congress.", "tho_peahome1": "Dorothea Lange, a pea picker's home off Highway 101, Nipomo, March 1936. Library of Congress.", "tho_peahome2": "Dorothea Lange, pea picker's home, Nipomo, 1936. Library of Congress.", "tho_blythe": "Dorothea Lange, family camped by the roadside, Blythe, California, August 1936. Library of Congress.", "tho_towardla": "Dorothea Lange, 'Toward Los Angeles,' 1937. Library of Congress.", "wat_capitolsteps": "Underwood & Underwood, Bonus Army at the Capitol, July 2, 1932. Library of Congress.", "wat_lawn_night": "Underwood & Underwood, veterans on the Capitol lawn overnight, July 13, 1932. Library of Congress.", "wat_shacks": "National Photo Co., B.E.F. camp, Anacostia, 1932. Library of Congress.", "wat_shacks2": "National Photo Co., B.E.F. camp, Anacostia, 1932. Library of Congress.", "wat_tomb": "Harris & Ewing, 'Who killed the bonus,' Anacostia camp, 1932. Library of Congress.", "wat_camp2": "Harris & Ewing, Anacostia camp, 1932. Library of Congress.", "wat_downtown": "Underwood & Underwood, Bonus Army camp in the shadow of the Capitol, June 21, 1932. Library of Congress.", "wat_burned": "Harris & Ewing, the Anacostia camp after the eviction, 1932. Library of Congress.", "wat_march": "Bonus marchers on Pennsylvania Avenue, July 5, 1932. Library of Congress.", "per_testify": "Harris & Ewing, Frances Perkins before House Ways and Means, January 22, 1935. Library of Congress.", "per_portrait": "Harris & Ewing, Secretary of Labor Frances Perkins, December 1936. Library of Congress.", "per_cabinet": "Harris & Ewing, Perkins arriving for a cabinet meeting, September 1938. Library of Congress.", "per_breadline": "Bread line beside the Brooklyn Bridge, New York, early 1930s. Library of Congress, FSA/OWI.", "per_court": "Harris & Ewing, crowd at the Supreme Court, October 5, 1936. Library of Congress.", "per_court_ext": "Harris & Ewing, the Supreme Court, October 1937. Library of Congress.", "per_poster": "Social Security Board poster, 1935. Library of Congress.", "per_ssb_office": "Harris & Ewing, Social Security Board records office, Baltimore, 1937. Library of Congress.", "dol_window": "Sheldon Dick, strikers at a window of a Fisher Body plant, Flint, Michigan, January 1937. Library of Congress, FSA/OWI.", "dol_inside": "Sheldon Dick, sit-down strikers inside a Fisher Body plant, Flint, January 1937. Library of Congress.", "dol_sleeping": "Sheldon Dick, a striker off sentry duty asleep on a line of auto seats, Flint, 1937. Library of Congress.", "dol_auxiliary": "Sheldon Dick, members of the strikers' Ladies Auxiliary, Flint, 1937. Library of Congress.", "dol_kitchen": "Sheldon Dick, the Women's Auxiliary kitchen opposite the Fisher Body plant, Flint, 1937. Library of Congress.", "dol_guard": "Sheldon Dick, National Guardsman overlooking Chevrolet plants No. 9 and No. 4, Flint, February 1937. Library of Congress.", "dol_machinegun": "Sheldon Dick, National Guard machine gun overlooking Chevrolet No. 9 and No. 4, Flint, 1937. Library of Congress.", "dol_assembly": "Alfred T. Palmer, Detroit assembly line, February 1942. Library of Congress, OWI.", "per_signing": "Franklin Roosevelt signs the Social Security Act, August 14, 1935; Perkins stands behind him. Social Security Administration History Archives."};
+const SFX = { click:'assets/sfx/click.wav', turn:'assets/sfx/turn.wav', decide:'assets/sfx/decide.wav', gameover:'assets/sfx/gameover.wav', reveal:'assets/sfx/reveal.wav' };
+const TRACKER = { url:'https://script.google.com/macros/s/AKfycbyFnWe7mqg6A7qcUdN_XYwHeWA7nOY8RpXK7dYl779fp4AKNMfBdc1jAr8tBYLRPolzyg/exec', game:'Time Warp VI Dust and Dollars' };
+const LINE_MS = 1800, BTN_EXTRA_MS = { decision:2600, story:1600, reveal:1600, gameover:1200, intro:0, review:0 };
+
+/* ---------- state ---------- */
+let currentSlide = null, playerDate = 1929.0, lit = {}, decisions = {}, restarts = 0, t0 = Date.now(), posted = false;
+const Y0 = 1929, Y1 = 1942;           // bar spans Jan 1929 .. Dec 1941
+function dnum(s){ if(!s) return null; const m = s.split('-'); return parseInt(m[0],10) + (m[1] ? (parseInt(m[1],10)-1)/12 : 0); }
+function pct(d){ return Math.max(0, Math.min(100, (d - Y0) / (Y1 - Y0) * 100)); }
+
+/* ---------- audio ---------- */
+let audioUnlocked = false;
+function unlockAudio(){ if(audioUnlocked) return; try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const b = ctx.createBuffer(1,1,22050); const s = ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); audioUnlocked = true; }catch(e){} }
+document.addEventListener('click', unlockAudio); document.addEventListener('touchstart', unlockAudio);
+function playAudio(src, vol){ if(!src) return; try{ const a = new Audio(src); a.volume = vol==null?0.5:vol; const p = a.play(); if(p) p.catch(()=>setTimeout(()=>a.play().catch(()=>{}),100)); }catch(e){} }
+function music(on){ const m = document.getElementById('bg-music'); if(!m) return; if(on){ if(m.paused){ m.volume = 0; m.play().then(()=>{ let v=0; const f=setInterval(()=>{ v+=.02; if(v>=.22){ m.volume=.22; clearInterval(f);} else m.volume=v; },100); }).catch(()=>{}); } } else { m.pause(); } }
+
+/* ---------- timeline ---------- */
+function renderTimeline(root, big){
+  const years = root.querySelector('.tl-years'); const lanes = root.querySelector('.tl-lanes');
+  years.innerHTML = ''; lanes.innerHTML = '';
+  for(let y=Y0; y<=1941; y++){ const d = document.createElement('div'); d.className='tl-year' + (Math.floor(playerDate)===y?' hot':''); d.style.left = pct(y + 0.5) + '%'; d.textContent = y; years.appendChild(d); }
+  LANES.forEach(l => {
+    const row = document.createElement('div'); row.className = 'tl-lane' + (l.lane===ROUTE.lane?' me':''); row.style.setProperty('--c', l.color); row.dataset.lane = l.lane;
+    row.innerHTML = '<div class="nm">' + l.short + '</div><div class="ln"></div><div class="fill"></div>';
+    EVENTS.filter(e => e.lane === l.lane).forEach((e, i) => {
+      const d = dnum(e.date); const ev = document.createElement('div'); ev.className = 'tl-ev' + (d <= playerDate ? ' lit' : '') + (big && d <= playerDate ? ' showlab' : '') + (big && i % 2 ? ' alt' : '');
+      ev.style.left = pct(d) + '%'; ev.dataset.id = e.id; if(!big) ev.title = e.when + ' — ' + e.label;
+      if(big){ ev.innerHTML = '<span class="lab">' + esc(e.when) + '</span><span class="full"><b>' + esc(e.when) + '</b> ' + e.label + '</span>'; }
+      row.appendChild(ev);
+    });
+    if(l.lane === ROUTE.lane){ row.querySelector('.fill').style.width = pct(playerDate) + '%'; const me = document.createElement('div'); me.className = 'tl-me'; me.id = big?'':'tl-me'; me.style.left = pct(playerDate) + '%'; row.appendChild(me); }
+    lanes.appendChild(row);
+  });
+  EVENTS.filter(e => e.lane === 'all').forEach(e => { const d = dnum(e.date); const v = document.createElement('div'); v.className = 'tl-all' + (d <= playerDate?' lit':''); v.style.left = pct(d) + '%'; v.title = e.label; v.dataset.id = e.id; lanes.appendChild(v); });
+}
+let toastTimer = null, toastQueue = [];
+function toast(e){ toastQueue.push(e); if(!toastTimer) nextToast(); }
+function nextToast(){ const e = toastQueue.shift(); const t = document.getElementById('tl-toast'); if(!e){ toastTimer = null; t.classList.remove('show'); return; }
+  const lane = LANES.find(l => l.lane === e.lane); t.style.setProperty('--tc', lane ? lane.color : '#E8B547');
+  t.innerHTML = '<b>' + (lane ? lane.short : 'EVERYONE') + ' &middot; ' + e.when + '</b><br>' + e.label; t.classList.add('show');
+  toastTimer = setTimeout(() => { t.classList.remove('show'); toastTimer = setTimeout(nextToast, 500); }, 5200); }
+function advanceTimeline(dateStr){
+  const d = dnum(dateStr); if(d == null) return; if(d > playerDate) playerDate = d;
+  const bar = document.getElementById('timeline'); renderTimeline(bar, false);
+  EVENTS.forEach(e => { if(dnum(e.date) <= playerDate && !lit[e.id]){ lit[e.id] = true; const el = bar.querySelector('[data-id="' + e.id + '"]'); if(el) el.classList.add('fresh'); if(e.lane !== ROUTE.lane) toast(e); } });
+}
+
+/* ---------- slides ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function choose(slideId, btn){
+  const slide = SLIDES.find(s => s.id === slideId);
+  if(slide && slide.type === 'decision' && !decisions[slideId]){
+    const max = Math.max.apply(null, slide.buttons.map(b => b.score||0));
+    decisions[slideId] = { score: btn.score||0, max: max, choice: btn.text, title: slide.title || '', date: slide.date || '', order: Object.keys(decisions).length };
+  }
+  goToSlide(btn.target);
+}
+
+function goToSlide(id){
+  if(!id) return;
+  if(id === 'HOME'){ window.location.href = 'index.html?back=1'; return; }
+  const slide = SLIDES.find(s => s.id === id); if(!slide) return;
+  document.querySelectorAll('.slide').forEach(el => { el.classList.remove('active'); el.style.pointerEvents = 'none'; setTimeout(() => el.remove(), 650); });
+
+  if(slide.type === 'gameover'){ restarts++; playAudio(SFX.gameover, .55); music(false); }
+  else if(slide.type === 'decision'){ playAudio(SFX.decide, .4); music(true); }
+  else if(slide.type === 'reveal' || slide.type === 'review'){ playAudio(SFX.reveal, .5); music(true); }
+  else if(slide.type === 'story'){ playAudio(SFX.turn, .45); music(true); }
+  else { playAudio(SFX.click, .3); music(true); }
+
+  if(slide.type !== 'gameover') advanceTimeline(slide.date);
+  if(slide.type === 'review') postScore();
+
+  const el = document.createElement('div'); el.className = 'slide ' + slide.type + '-slide'; el.id = 'slide-' + slide.id;
+  let html = '';
+  if(slide.bg && slide.type !== 'gameover') html += '<div class="slide-bg" style="background-image:url(' + slide.bg + ')"></div>';
+  else html += '<div class="slide-bg" style="background:' + (slide.type==='gameover' ? '#0a0604' : '#0b0905') + '"></div>';
+  html += '<div class="slide-content">';
+  if(slide.when && slide.type !== 'gameover') html += '<div class="slide-date">' + esc(slide.when) + '</div>';
+  if(slide.title) html += '<div class="slide-title">' + slide.title + '</div>';
+  if(slide.type === 'review'){ html += reviewHTML(); }
+  else if(slide.body && slide.body.length){ html += '<div class="text-box">'; slide.body.forEach((line, i) => { html += '<div class="text-line reveal-hidden">' + line + '</div>'; }); html += '</div>'; }
+  html += '</div>';
+  if(slide.img && slide.type !== 'gameover'){ const c = CREDITS[slide.img_key] || ''; html += '<div class="photo reveal-hidden"><img loading="lazy" src="' + slide.img + '" alt="">' + (c ? '<div class="cap">' + esc(c) + '</div>' : '') + '</div>'; }
+  html += '<div class="buttons reveal-hidden">';
+  const btns = slide.type === 'decision' ? shuffle(slide.buttons.slice()) : slide.buttons;
+  btns.forEach((b, i) => { if(b.target){ html += '<button class="btn" data-i="' + slide.buttons.indexOf(b) + '">' + b.text + '</button>'; } });
+  html += '</div>';
+  el.innerHTML = html;
+  el.querySelectorAll('.buttons .btn').forEach(bt => bt.addEventListener('click', () => choose(slide.id, slide.buttons[parseInt(bt.dataset.i,10)])));
+  document.getElementById('game').appendChild(el);
+
+  const lines = el.querySelectorAll('.text-line'), photo = el.querySelector('.photo'), btnsEl = el.querySelector('.buttons');
+  if(slide.type === 'intro' || slide.type === 'review'){ lines.forEach(l => l.classList.add('revealed')); if(photo) photo.classList.add('revealed'); if(btnsEl) setTimeout(() => btnsEl.classList.add('revealed'), slide.type==='review'?1200:0); }
+  else {
+    const ms = slide.type === 'gameover' ? 700 : LINE_MS;
+    lines.forEach((l, i) => setTimeout(() => l.classList.add('revealed'), (i + 1) * ms));
+    if(photo) setTimeout(() => photo.classList.add('revealed'), Math.max(ms, Math.floor(lines.length / 2) * ms));
+    const total = (lines.length + 1) * ms; setTimeout(() => { if(btnsEl) btnsEl.classList.add('revealed'); }, total + (BTN_EXTRA_MS[slide.type]||1500));
+  }
+  if(slide.type === 'review') setTimeout(() => renderTimeline(el.querySelector('.rv-tl'), true), 50);
+  requestAnimationFrame(() => { el.style.display = 'flex'; requestAnimationFrame(() => el.classList.add('active')); });
+  currentSlide = slide.id;
+}
+
+function scoreTotals(){ let s = 0, m = 0; SLIDES.filter(x => x.type === 'decision').forEach(x => { const mx = Math.max.apply(null, x.buttons.map(b => b.score||0)); m += mx; if(decisions[x.id]) s += decisions[x.id].score; }); return { score:s, max:m }; }
+function reviewHTML(){
+  const t = scoreTotals();
+  let rows = '';
+  SLIDES.filter(x => x.type === 'decision').forEach(x => { const d = decisions[x.id]; rows += '<tr><td class="y">' + esc(x.when||'') + '</td><td>' + (d ? esc(d.choice) : '<i>not reached</i>') + '</td><td class="s">' + (d ? d.score + ' / ' + d.max : '—') + '</td></tr>'; });
+  return '<div class="rv-grid"><div class="rv-tl"><div class="tl-years"></div><div class="tl-lanes"></div></div>'
+    + '<div class="rv-list"><h3>Your decisions as ' + esc(ROUTE.name) + '</h3><table>' + rows + '</table>'
+    + '<div class="rv-score">Route score <span>' + t.score + ' / ' + t.max + '</span>' + (restarts ? ' &middot; game-overs: ' + restarts : '') + '</div>'
+    + '<div style="margin-top:1vh;color:#cdb98a;font-size:.85em">Lit dots are moments on the other five lives you passed on the way. Hover a dot to read it.</div></div></div>';
+}
+
+/* ---------- tracker (ACE Game Tracker, same web app as Time Warp V) ---------- */
+const KEY = 'ace_identity'; let identity = null;
+try { identity = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+function postScore(){
+  if(posted) return; posted = true; const t = scoreTotals();
+  const payload = { timestamp:new Date().toISOString(), game:TRACKER.game, period:identity?identity.period:'', firstName:identity?identity.firstName:'(anonymous)', lastName:identity?identity.lastName:'', studentId:identity?(identity.studentId||''):'',
+    status:'character_complete', score: t.score + '/' + t.max, restarts:restarts, timeSpent:Math.round((Date.now()-t0)/1000), path:ROUTE.name };
+  if(!TRACKER.url){ console.warn('[ACET] tracker not configured', payload); return; }
+  try { const ok = navigator.sendBeacon && navigator.sendBeacon(TRACKER.url, new Blob([JSON.stringify(payload)], { type:'text/plain' })); if(!ok) throw new Error('beacon refused'); }
+  catch(e){ try { fetch(TRACKER.url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(payload), keepalive:true }).catch(()=>{}); } catch(e2){} }
+}
+function clockIn(){
+  const w = document.createElement('div');
+  w.innerHTML = '<div style="position:fixed;inset:0;background:rgba(5,4,2,.94);z-index:99999;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif;">'
+    + '<div style="background:#14100a;border:3px solid #E8B547;border-radius:12px;padding:26px 32px;max-width:420px;width:90%;">'
+    + '<h2 style="color:#E8B547;letter-spacing:2px;margin:0 0 4px;font-family:Bangers,Impact,sans-serif;font-weight:normal;font-size:28px;">CLOCK IN</h2>'
+    + '<p style="color:#aaa;font-size:14px;margin:0 0 14px;">So your teacher knows you completed this.</p>'
+    + '<select id="acet-p" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;"><option value="">- class period -</option><option>Period 4</option><option>Period 5</option><option>Period 6</option></select>'
+    + '<input id="acet-f" placeholder="First name" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<input id="acet-l" placeholder="Last name" style="width:100%;padding:10px;font-size:16px;margin-bottom:8px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<input id="acet-s" placeholder="Student ID number" inputmode="numeric" style="width:100%;padding:10px;font-size:16px;margin-bottom:14px;border-radius:6px;border:2px solid #E8B547;">'
+    + '<button id="acet-go" disabled style="width:100%;padding:13px;font-size:18px;font-weight:bold;letter-spacing:2px;background:#2e7d32;color:#fff;border:none;border-radius:8px;cursor:pointer;opacity:.5;">START</button></div></div>';
+  document.body.appendChild(w);
+  const p = w.querySelector('#acet-p'), f = w.querySelector('#acet-f'), l = w.querySelector('#acet-l'), sid = w.querySelector('#acet-s'), go = w.querySelector('#acet-go');
+  function v(){ go.disabled = !(p.value && f.value.trim() && l.value.trim() && sid.value.trim()); go.style.opacity = go.disabled ? '.5' : '1'; }
+  [p, f, l, sid].forEach(el => el.addEventListener('input', v));
+  go.onclick = () => { identity = { period:p.value, firstName:f.value.trim(), lastName:l.value.trim(), studentId:sid.value.trim() }; try { localStorage.setItem(KEY, JSON.stringify(identity)); } catch(e){} w.remove(); t0 = Date.now(); };
+}
+window.ACETracker = { clearIdentity:function(){ try { localStorage.removeItem(KEY); } catch(e){} } };
+
+function toggleFullscreen(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+document.addEventListener('keydown', e => { if(e.key === 'f' || e.key === 'F') toggleFullscreen(); });
+window.addEventListener('load', () => { renderTimeline(document.getElementById('timeline'), false); if(TRACKER.url && !identity) clockIn(); if(SLIDES.length) goToSlide(SLIDES[0].id); });
+</script>
+</body>
+</html>
