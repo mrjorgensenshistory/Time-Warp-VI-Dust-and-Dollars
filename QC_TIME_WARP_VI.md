@@ -18,8 +18,8 @@ Voice lint flags "imagine / it's like / just like / similar to / the lesson is /
 ## Live (built-in browser)
 - Hub: title → info → character select renders; four cards link to the four pages; shared-timeline strip on the hub reads lit ticks from `localStorage`.
 - Clock-in modal: Period 4 / 5 / 6 dropdown, first, last, student ID; START disabled until all four are filled; identity persists on the device.
-- Henderson route: intro (fast reveal, portrait), story slide (line-by-line reveal, scene art, key term), timeline tick lit with label flash (Black Tuesday), decision slide with shuffled buttons, wrong choice → GAME OVER cutscene (farm ledger, 0 bushels) → "Back to the decision" returns to the same decision; restarts = 1; first pick recorded as not defensible.
-- Automated render of every slide on all four routes: every slide has a scene SVG, text lines and at least one button; every game-over has its cutscene SVG. Zero console errors.
+- Henderson route: intro (fast reveal, portrait), story slide (line-by-line reveal, scene art, key term), timeline tick lit with label flash (Black Tuesday), decision slide with shuffled buttons, wrong choice → GAME OVER cutscene (farm ledger, 0 bushels) → "Try Again (Back to Start)" returns to the same decision; restarts = 1; first pick recorded as not defensible.
+- Automated render of every slide on all four routes: every slide has a scene photo, text lines and at least one button; every game-over has its cutscene photo. Zero console errors.
 - Review slide: chronicle list, "6 / 7 first choices held up," restart count. End slide: "What really happened" + CHOOSE ANOTHER LIFE → `index.html?back=1`.
 - Tracker: `navigator.sendBeacon` fired on the review slide with `{game:"Time Warp VI Dust and Dollars", period:"Period 4", firstName, lastName, studentId, status:"character_complete", score:86, restarts, timeSpent, path:"Caroline Henderson"}`. The sheet row for TEST / DELETE ME updated (Attempts 2, Completions 1, Restarts 2, Time 2:03, Last Played 2026-11-19T05:23Z).
 - Shared timeline persists across routes: ticks lit on Henderson showed on the Perkins page in Henderson's color.

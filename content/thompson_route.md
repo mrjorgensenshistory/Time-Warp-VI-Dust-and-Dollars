@@ -165,7 +165,7 @@ Voice rule: strict first person, present tense. Quoted words (q / em) are the pe
 > The woman with the camera becomes famous. The picture wins prizes. People call it the most famous photograph of the Depression.
 > I never earn a cent from it. Nobody asks my permission. Nobody asks my name.
 > The older children are nearly grown. They could hold steady jobs in a town, if we stopped moving.
-**Buttons:** [Settle the family near Modesto. Work whatever pays in one place. → t13b ✓] / [Keep following the crops. It is the work I know. → t13c]
+**Buttons:** [Settle the family near Modesto. Work whatever pays in one place. → t13b ✓] / [Keep following the crops. It is the work I know. → t13c ✓]
 
 ## t13b — MODESTO (story)
 **When:** 1940
@@ -199,7 +199,7 @@ Voice rule: strict first person, present tense. Quoted words (q / em) are the pe
 > Forty-two years later. Space 24, Modesto Mobile Village. I am 75.
 > A reporter from the Modesto Bee is at my door. He has the photograph. He says he has been told it is me.
 > Nobody has asked in forty-two years.
-**Buttons:** [Let him in. Tell him what it was like. → t16 ✓] / [Shut the door. → t16b]
+**Buttons:** [Let him in. Tell him what it was like. → t16 ✓] / [Shut the door. → t16b ✓]
 
 ## t16 — WHAT I TELL HIM (story)
 **When:** 1978

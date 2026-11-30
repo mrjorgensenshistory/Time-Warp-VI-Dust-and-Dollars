@@ -175,7 +175,7 @@ Voice rule: strict first person, present tense. Quoted words (q / em) are the pe
 > In 1935 the Court killed the NRA. In 1936 it killed the farm program. Now it is hearing cases against Social Security.
 > The President wants to add six new Justices to the Court. The country is furious.
 > Reporters ask whether I will defend the law in public.
-**Buttons:** [Defend it in public, in every speech. → p15 ✓] / [Stay quiet. Let the lawyers talk. → p15b]
+**Buttons:** [Defend it in public, in every speech. → p15 ✓] / [Stay quiet. Let the lawyers talk. → p15b ✓]
 
 ## p15 — UPHELD (story)
 **When:** MAY 24, 1937

@@ -160,7 +160,7 @@ add(id="p14", type="decision", year="1936–1937", title="THE COURT", scene="cou
     buttons=[dict(text="Defend it in public, in every speech.", target="p15", good=True,
                   log="1937 — I defended the law in public while the Court decided."),
              dict(text="Stay quiet. Let the lawyers talk.", target="p15b",
-                  log="1937 — I stayed quiet and let the lawyers talk.")])
+                  log="1937 — I stayed quiet and let the lawyers talk.", good=True)])
 
 add(id="p15", type="story", year="MAY 24, 1937", title="UPHELD", scene="court", photo="supreme_court_1937.jpg", tick="1937-court",
     lines=["May 24, 1937. The Court upholds the old-age tax, 7 to 2. Justice Cardozo writes the opinion. Justice Stone votes aye.",

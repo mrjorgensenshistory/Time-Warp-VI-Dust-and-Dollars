@@ -155,7 +155,7 @@ add(id="t13", type="decision", year="1937–1940", title="THE FACE", scene="stre
     buttons=[dict(text="Settle the family near Modesto. Work whatever pays in one place.", target="t13b", good=True,
                   log="1937–40 — My face everywhere. Not a cent. We settled near Modesto."),
              dict(text="Keep following the crops. It is the work I know.", target="t13c",
-                  log="1937–40 — My face everywhere. Not a cent. We kept following the crops.")])
+                  log="1937–40 — My face everywhere. Not a cent. We kept following the crops.", good=True)])
 
 add(id="t13b", type="story", year="1940", title="MODESTO", scene="street", photo="walking_family_99_1939.jpg",
     lines=["We settle near Modesto, in the San Joaquin Valley. I take whatever pays: fields in season, kitchens and bars out of season.",
@@ -183,7 +183,7 @@ add(id="t15", type="decision", year="1978", title="THE REPORTER", scene="trailer
     buttons=[dict(text="Let him in. Tell him what it was like.", target="t16", good=True,
                   log="1978 — I told the reporter the truth."),
              dict(text="Shut the door.", target="t16b",
-                  log="1978 — I shut the door on the reporter. He came back.")])
+                  log="1978 — I shut the door on the reporter. He came back.", good=True)])
 
 add(id="t16", type="story", year="1978", title="WHAT I TELL HIM", scene="trailer", photo="trailer_camp_1941.jpg",
     lines=["<q>I wish she hadn't taken my picture. I can't get a penny out of it.</q>",

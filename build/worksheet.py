@@ -36,7 +36,7 @@ wrap("Play the route your teacher assigns. The right choice is always what REALL
 y += 8
 text("MY ROUTE (circle one):", 10.5, True, dy=15)
 text("Caroline Henderson        Florence Owens Thompson        Walter Waters        Frances Perkins", 10.5, False, dy=20)
-text("Number of times the road ended and I had to choose again: ______", 10, dy=22)
+text("Number of times I hit GAME OVER and started my life over: ______", 10, dy=22)
 
 text("1. Who were you, and what year did your route end?", 11, True, dy=16)
 lines(3)

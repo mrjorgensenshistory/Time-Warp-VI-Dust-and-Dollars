@@ -5,7 +5,7 @@
 
 ## What was built
 - `index.html` hub + `henderson.html`, `thompson.html`, `waters.html`, `perkins.html` (self-contained, CSS + inline SVG, offline).
-- 28 / 27 / 29 / 28 slides per route; **7 decisions per route**; 7 / 3 / 9 / 6 comedic game-overs. Every game-over returns to its decision.
+- 28 / 27 / 29 / 28 slides per route; **7 decisions per route**; 7 / 3 / 9 / 6 comedic game-overs. Every game-over restarts the life from slide 0 (changed 2026-11-29; it originally returned to the decision).
 - Shared growing timeline bar (1929–1941), persisted in `localStorage` so a second route shows the first route's ticks in that route's color. Hub shows it too.
 - Five hard-coded crossings: July 28, 1932 (Anacostia burns), March 6, 1933 (bank holiday), Aug 14, 1935 (Social Security), March 1936 (the camera at Nipomo), 1941 (war orders ends every route).
 - Stacking review slide ("My Chronicle"): the player's own decision log + score + restarts, then a "What really happened" end screen.
@@ -67,3 +67,5 @@ Civil War Time Warp. Done:
 - Page size is unchanged (0.3 MB each; photos and GIFs are separate files, 38 MB + 71 MB in the repo). Pushed to `master`; Pages rebuilt.
 
 **Live check 2026-11-29 (evening):** Pages build of commit 7c9b4e2 finished; hub, four routes, all 69 photos and 34 GIFs return 200 at https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/ .
+
+**2026-11-30 QC pass (click-walk agent + pane):** all targets/reachability/assets clean locally and live; buttons shuffle (correct answer landed first 16/30, 14/30, 8/30 across sampled decisions; the three decisions where it always came first are the both-good forks); every button visible and in view after the lines finish on a full Thompson walk. Fixes: the three story-branch choices that quietly cost score (t13 keep following the crops, t15 shut the door, p14 stay quiet) now count as good, since both roads were real; worksheet tally line reads "Number of times I hit GAME OVER and started my life over"; hub rules note that a few forks have no wrong road. Slides now activate on a timer instead of requestAnimationFrame so a background tab still renders.

@@ -138,7 +138,7 @@ h2 {{ font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; m
 
 <div class="screen" id="s1"><div class="wrap">
   <div class="infobox">October 1929: the stock market breaks. By 1933 one worker in four has no job, the banks are closed, and the sky over the Plains has turned black.<br><br>
-    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to the start of that life. Read carefully. Guessing costs you the whole road.<br><br>
+    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to the start of that life. Read carefully. Guessing costs you the whole road. (A few forks have no wrong road: both things really happened.)<br><br>
     Every life you play lights up the same <b>timeline</b> at the bottom of the screen. Watch what the other three are doing while you decide.<br><br>
     <b>Finish the route your teacher assigns. Fill in your worksheet as you go. Finishers may play another.</b></div>
   <button class="btn" onclick="show('s2')">Choose a Life</button>
