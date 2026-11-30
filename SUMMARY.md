@@ -65,3 +65,5 @@ Civil War Time Warp. Done:
   are still remembered for the score, and restarts are still counted and sent to the tracker. The hub's rules text says so.
 - Build check now also verifies every photo file exists. The SVG scene/cutscene code is gone from `build/engine.py`.
 - Page size is unchanged (0.3 MB each; photos and GIFs are separate files, 38 MB + 71 MB in the repo). Pushed to `master`; Pages rebuilt.
+
+**Live check 2026-11-29 (evening):** Pages build of commit 7c9b4e2 finished; hub, four routes, all 69 photos and 34 GIFs return 200 at https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/ .
