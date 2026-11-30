@@ -157,7 +157,7 @@ function render(id){
   h+='<div class="buttons">'+btns.map(b=>'<button class="btn" data-i="'+b._i+'">'+b.text+'</button>').join('')+'</div>';
   el.innerHTML=h; g.appendChild(el);
   el.querySelectorAll('.btn').forEach(bt=>bt.addEventListener('click',()=>choose(s,parseInt(bt.dataset.i))));
-  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('active')));
+  setTimeout(()=>el.classList.add('active'),40);   // timer, not rAF: a background tab never fires rAF, and the slide must still appear when the tab is shown
   const lines=el.querySelectorAll('.line'), bb=el.querySelector('.buttons');
   const fast=(s.type==='intro'||s.type==='review'||s.type==='end');
   const step=fast?350:1900;
