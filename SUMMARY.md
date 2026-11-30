@@ -35,6 +35,9 @@
 - Thompson: later jobs after Modesto ("whatever pays").
 - Henderson: "Will" vs "Bill."
 
+## PUSHED 2026-11-29
+Repo created (`mrjorgensenshistory/Time-Warp-VI-Dust-and-Dollars`, public, branch `master`), Pages enabled from master / root, build reported `built`, hub + henderson/thompson/waters/perkins all return 200 and load in a browser with no console errors. Live: https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/
+
 ## Left for you
 - **Push to GitHub** (not done, per your instruction). From the repo folder:
   ```
