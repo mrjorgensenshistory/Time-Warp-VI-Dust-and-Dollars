@@ -21,10 +21,11 @@ def check(route, slides):
             t = b["target"]
             if t in ("HOME", "BACK"): continue
             if t not in ids: errs.append(f"{route}: {s['id']} -> missing target {t}")
-        if s["type"] == "gameover" and s.get("back") not in ids: errs.append(f"{route}: {s['id']} back -> {s.get('back')}")
         if s.get("tick") and s["tick"] not in {e[0] for e in engine.TIMELINE}: errs.append(f"{route}: {s['id']} bad tick {s['tick']}")
         if s.get("scene") and s["scene"] not in engine.SCENES: errs.append(f"{route}: {s['id']} bad scene {s['scene']}")
         if s.get("cut") and s["cut"] not in engine.CUTSCENES: errs.append(f"{route}: {s['id']} bad cut {s['cut']}")
+        ph = s.get("photo") or engine.SCENES.get(s.get("scene") or "dark")
+        if s["type"] != "gameover" and not os.path.exists(os.path.join(ROOT, "images", ph)): errs.append(f"{route}: {s['id']} missing photo images/{ph}")
     # reachability
     seen, stack = set(), [slides[0]["id"]]
     while stack:
@@ -34,7 +35,7 @@ def check(route, slides):
         s = next(x for x in slides if x["id"] == i)
         for b in s.get("buttons", []):
             t = b["target"]
-            if t == "BACK": t = s.get("back")
+            if t == "BACK": t = slides[0]["id"]
             if t and t not in ("HOME",) and t not in seen: stack.append(t)
     for i in ids - seen: errs.append(f"{route}: unreachable slide {i}")
     # voice lint
@@ -55,7 +56,7 @@ def content_md(route, slides):
     for s in slides:
         out.append(f"## {s['id']} — {s.get('title','')} ({s['type']})")
         if s.get("year"): out.append(f"**When:** {s['year']}")
-        out.append(f"**Scene (inline SVG):** {s.get('scene','dark')}" + (f" · **Cutscene:** {s['cut']}" if s.get('cut') else ""))
+        out.append(f"**Photo:** images/{s.get('photo') or engine.SCENES.get(s.get('scene') or 'dark')}" + (f" · **Game-over meme family:** {engine.CUTSCENES.get(s['cut'])}" if s.get('cut') else ""))
         if s.get("sfx"): out.append(f"**Anchor SFX:** {s['sfx']}")
         if s.get("tick"): out.append(f"**Timeline bar:** lights `{s['tick']}`")
         for l in s.get("lines", []): out.append(f"> {re.sub('<[^>]+>','',l)}")
@@ -70,7 +71,7 @@ def hub(routes):
     cards = ""
     for r in routes:
         cards += f'''      <a href="{r['id']}.html" class="card" style="--c:{r['color']}">
-        <div class="frame"><div class="photo">{r['portrait']}</div>
+        <div class="frame"><div class="photo">{r['portrait'] if r['portrait'].startswith('<') else '<img src="images/'+r['portrait']+'" alt="">'}</div>
           <div class="name">{r['name'].upper()}</div>
           <div class="role">{r['role']}</div>
           <div class="yrs">{r['years']}</div></div>
@@ -105,7 +106,7 @@ h2 {{ font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; m
 .frame {{ border:5px solid var(--c); border-radius:12px; background:linear-gradient(160deg,#241c0a,#0d0a04); padding:12px 12px 14px; box-shadow:inset 0 0 0 2px #3a2a16, 0 8px 22px rgba(0,0,0,.6); transition:transform .16s, box-shadow .16s; }}
 .card:hover .frame {{ transform:translateY(-7px); box-shadow:inset 0 0 0 2px var(--c), 0 16px 34px rgba(0,0,0,.6); }}
 .photo {{ width:100%; aspect-ratio:1/1; display:block; }}
-.photo svg {{ width:100%; height:100%; }}
+.photo svg,.photo img {{ width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; filter:sepia(.25) contrast(1.05); }}
 .name {{ font-family:'Bangers'; color:var(--c); font-size:clamp(1rem,1.9vw,1.3rem); letter-spacing:1px; margin-top:10px; line-height:1.05; }}
 .role {{ font-family:Georgia,serif; font-style:italic; color:#bfa878; font-size:clamp(.62rem,1.05vw,.78rem); margin-top:4px; line-height:1.4; }}
 .yrs {{ font-family:Arial,sans-serif; color:#8a7a5a; font-size:.7rem; letter-spacing:2px; margin-top:6px; }}
@@ -135,7 +136,7 @@ h2 {{ font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; m
 
 <div class="screen" id="s1"><div class="wrap">
   <div class="infobox">October 1929: the stock market breaks. By 1933 one worker in four has no job, the banks are closed, and the sky over the Plains has turned black.<br><br>
-    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to that decision, to choose again.<br><br>
+    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to the start of that life. Read carefully. Guessing costs you the whole road.<br><br>
     Every life you play lights up the same <b>timeline</b> at the bottom of the screen. Watch what the other three are doing while you decide.<br><br>
     <b>Finish the route your teacher assigns. Fill in your worksheet as you go. Finishers may play another.</b></div>
   <button class="btn" onclick="show('s2')">Choose a Life</button>

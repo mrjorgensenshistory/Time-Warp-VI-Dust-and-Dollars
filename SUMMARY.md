@@ -46,3 +46,22 @@ Repo created (`mrjorgensenshistory/Time-Warp-VI-Dust-and-Dollars`, public, branc
   then Settings → Pages → Deploy from branch → `main` / `/ (root)`. URL: https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/
 - Delete the two test rows in the tracker sheet before 12/2.
 - The Day 71 lesson plan's PURPOSE line still describes "a CCC enrollee" as one of the four; the built routes are Henderson, Thompson, Waters, Perkins (as the brief specified). Lesson plans were not edited.
+
+## REBUILT 2026-11-29 (evening): real photographs, meme game-overs, restart from the start
+Michael's call after seeing it live: a failed choice must restart the life (otherwise kids guess their way through), the game-overs need the
+rickroll / Terry Tate / Yzma / Bobby cutscenes of the earlier Time Warps, and every slide needs a real picture, at the quality of the
+Civil War Time Warp. Done:
+- **Every slide is a real period photograph** (full-bleed 1600x900, slow Ken Burns drift, light dark gradient so the text reads). 65 public-domain
+  photos in `images/` from the Library of Congress FSA/OWI, Harris & Ewing and NARA collections, each picked for its beat (the "Federal men"
+  slide is Rothstein's farmer raising a buried fence in Cimarron County; the Bonus Army scenes are the 1932 press photos of the march, Camp
+  Marks, Waters drilling the men, the eviction and the fire; Perkins is at her Labor Department desk and behind FDR at the Social Security
+  signing; Thompson's route uses Lange's Nipomo series). Per-slide `photo=` in `build/routes/*.py`; `images/CREDITS.md` lists every source.
+  Hub cards and intro portraits are square crops of real photos (Migrant Mother, Waters in 1932, Perkins' Harris & Ewing portrait; Henderson
+  has no public-domain portrait, so her card is Rothstein's farmer-and-sons dust-storm photo).
+- **Game over = GIF meme centerpiece** (34 GIFs in `memes/`, nine families: rickroll, terrytate, yzma, bobby, trombone, facepalm, gameover,
+  dust, broke). Each game-over's `cut` key maps to a family in `engine.CUTSCENES`; the engine picks a random GIF from that family every time,
+  over a greyed-out copy of the decision's photo. Sources in `memes/MEMES.md`.
+- **Game over restarts the life.** The button is now "Try Again (Back to Start)"; it clears the chronicle and renders slide 0. First picks
+  are still remembered for the score, and restarts are still counted and sent to the tracker. The hub's rules text says so.
+- Build check now also verifies every photo file exists. The SVG scene/cutscene code is gone from `build/engine.py`.
+- Page size is unchanged (0.3 MB each; photos and GIFs are separate files, 38 MB + 71 MB in the repo). Pushed to `master`; Pages rebuilt.

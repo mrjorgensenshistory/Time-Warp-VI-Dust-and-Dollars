@@ -28,7 +28,7 @@ h2 { font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; ma
 .frame { border:5px solid var(--c); border-radius:12px; background:linear-gradient(160deg,#241c0a,#0d0a04); padding:12px 12px 14px; box-shadow:inset 0 0 0 2px #3a2a16, 0 8px 22px rgba(0,0,0,.6); transition:transform .16s, box-shadow .16s; }
 .card:hover .frame { transform:translateY(-7px); box-shadow:inset 0 0 0 2px var(--c), 0 16px 34px rgba(0,0,0,.6); }
 .photo { width:100%; aspect-ratio:1/1; display:block; }
-.photo svg { width:100%; height:100%; }
+.photo svg,.photo img { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; filter:sepia(.25) contrast(1.05); }
 .name { font-family:'Bangers'; color:var(--c); font-size:clamp(1rem,1.9vw,1.3rem); letter-spacing:1px; margin-top:10px; line-height:1.05; }
 .role { font-family:Georgia,serif; font-style:italic; color:#bfa878; font-size:clamp(.62rem,1.05vw,.78rem); margin-top:4px; line-height:1.4; }
 .yrs { font-family:Arial,sans-serif; color:#8a7a5a; font-size:.7rem; letter-spacing:2px; margin-top:6px; }
@@ -58,7 +58,7 @@ h2 { font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; ma
 
 <div class="screen" id="s1"><div class="wrap">
   <div class="infobox">October 1929: the stock market breaks. By 1933 one worker in four has no job, the banks are closed, and the sky over the Plains has turned black.<br><br>
-    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to that decision, to choose again.<br><br>
+    You will live as a real person from those years. Read each scene. Make the choices they faced. Choose what they really did, and the story goes on. Choose wrong, and it is <b>GAME OVER</b> &mdash; back to the start of that life. Read carefully. Guessing costs you the whole road.<br><br>
     Every life you play lights up the same <b>timeline</b> at the bottom of the screen. Watch what the other three are doing while you decide.<br><br>
     <b>Finish the route your teacher assigns. Fill in your worksheet as you go. Finishers may play another.</b></div>
   <button class="btn" onclick="show('s2')">Choose a Life</button>
@@ -68,25 +68,25 @@ h2 { font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; ma
   <div class="title-screen">WHO WILL YOU BE?</div>
   <div class="cards">
       <a href="henderson.html" class="card" style="--c:#D9A441">
-        <div class="frame"><div class="photo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#2a1c0e" stroke="#D9A441" stroke-width="6"/><rect x="50" y="70" width="100" height="70" fill="#f2ead6"/><path d="M50 70 L100 110 L150 70" fill="none" stroke="#6b4c2a" stroke-width="4"/><path d="M60 150 q10 -40 20 0 q10 -40 20 0 q10 -40 20 0 q10 -40 20 0" fill="none" stroke="#D9A441" stroke-width="4"/></svg></div>
+        <div class="frame"><div class="photo"><img src="images/card_henderson.jpg" alt=""></div>
           <div class="name">CAROLINE HENDERSON</div>
           <div class="role">Eva, Oklahoma panhandle · the ones who stayed</div>
           <div class="yrs">1931–1941</div></div>
       </a>
       <a href="thompson.html" class="card" style="--c:#8FB3A9">
-        <div class="frame"><div class="photo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#1a2a26" stroke="#8FB3A9" stroke-width="6"/><rect x="45" y="75" width="110" height="70" rx="8" fill="#2a2a2a" stroke="#8FB3A9" stroke-width="4"/><circle cx="100" cy="110" r="24" fill="#111" stroke="#8FB3A9" stroke-width="4"/><circle cx="100" cy="110" r="10" fill="#8FB3A9"/><rect x="60" y="62" width="30" height="14" fill="#2a2a2a"/></svg></div>
+        <div class="frame"><div class="photo"><img src="images/card_thompson.jpg" alt=""></div>
           <div class="name">FLORENCE OWENS THOMPSON</div>
           <div class="role">California crop camps · the migrant labor system</div>
           <div class="yrs">1931–1941 (and 1978)</div></div>
       </a>
       <a href="waters.html" class="card" style="--c:#B0A08C">
-        <div class="frame"><div class="photo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#2a2620" stroke="#B0A08C" stroke-width="6"/><rect x="60" y="50" width="8" height="110" fill="#B0A08C"/><path d="M68 52 L150 70 L68 100Z" fill="#8a1a1a"/><rect x="68" y="52" width="82" height="16" fill="#f2e8d5"/><rect x="68" y="84" width="60" height="6" fill="#f2e8d5"/></svg></div>
+        <div class="frame"><div class="photo"><img src="images/card_waters.jpg" alt=""></div>
           <div class="name">WALTER WATERS</div>
           <div class="role">Bonus Army, 1932 · the veterans</div>
           <div class="yrs">1932–1941</div></div>
       </a>
       <a href="perkins.html" class="card" style="--c:#6FA3D8">
-        <div class="frame"><div class="photo"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#14202e" stroke="#6FA3D8" stroke-width="6"/><rect x="55" y="55" width="90" height="110" fill="#f2ead6"/><line x1="70" y1="80" x2="130" y2="80" stroke="#6FA3D8" stroke-width="4"/><line x1="70" y1="100" x2="130" y2="100" stroke="#6FA3D8" stroke-width="4"/><line x1="70" y1="120" x2="110" y2="120" stroke="#6FA3D8" stroke-width="4"/><path d="M120 170 L160 100 L170 106 L130 176Z" fill="#1a1a1a"/><circle cx="118" cy="174" r="5" fill="#6FA3D8"/></svg></div>
+        <div class="frame"><div class="photo"><img src="images/card_perkins.jpg" alt=""></div>
           <div class="name">FRANCES PERKINS</div>
           <div class="role">Secretary of Labor · the room where it gets written</div>
           <div class="yrs">1933–1941</div></div>

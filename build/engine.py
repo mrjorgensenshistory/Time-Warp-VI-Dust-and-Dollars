@@ -29,10 +29,29 @@ TIMELINE = [
 ]
 ROUTE_COLORS = {"henderson": "#D9A441", "thompson": "#8FB3A9", "waters": "#B0A08C", "perkins": "#6FA3D8", "all": "#F2E8D5"}
 
-# ------------------------------------------------------------------ SVG scenes
-def _sky(top, bottom):
-    return (f'<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/>'
-            f'<stop offset="1" stop-color="{bottom}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sk)"/>')
+# ------------------------------------------------------------------ real photographs (Library of Congress, public domain)
+# scene key -> default photo file in images/ (per-slide `photo=` overrides it). Credits in images/CREDITS.md.
+SCENES = {
+ "plains":   "fleeing_dust_1936.jpg",
+ "wheat":    "combine_montana_1941.jpg",
+ "blizzard": "dust_damage_1936.jpg",
+ "bank":     "bank_closed_police_1933.jpg",
+ "kitchen":  "kitchen_warner_ok_1939.jpg",
+ "field":    "farmer_fence_1936.jpg",
+ "radio":    "radio_family_1939.jpg",
+ "roadside": "refugees_roadside_1936.jpg",
+ "factory":  "gm_defense_plant_1941.jpg",
+ "tent":     "nipomo_family_1936.jpg",
+ "street":   "unemployed_street.jpg",
+ "trailer":  "trailer_camp_1941.jpg",
+ "train":    "bonus_train.jpg",
+ "capitol":  "bonus_capitol.jpg",
+ "camp":     "bonus_camp.jpg",
+ "fire":     "bonus_fire.jpg",
+ "dark":     "bonus_fire.jpg",
+ "office":   "perkins_desk.jpg",
+ "court":    "supreme_court_1935.jpg",
+}
 
 def _dust(n=7, color="#b78a4a", op=".55"):
     out = ""
@@ -41,96 +60,27 @@ def _dust(n=7, color="#b78a4a", op=".55"):
         out += f'<ellipse class="drift d{i%3}" cx="{cx}" cy="{cy}" rx="{r}" ry="{r//2}" fill="{color}" opacity="{op}"/>'
     return out
 
-def _house(x, y, op="1"):
-    return (f'<g transform="translate({x} {y})" opacity="{op}"><rect width="260" height="120" fill="#4a3320"/>'
-            f'<path d="M-10 0 L130 -80 L270 0Z" fill="#2d1e12"/><rect x="40" y="40" width="40" height="40" fill="#e8d7a8"/>'
-            f'<rect x="170" y="40" width="40" height="40" fill="#e8d7a8"/></g>')
-
-def _tents(fill="#7a7260"):
-    return "".join(f'<path d="M{120+i*210} 700 L{200+i*210} 600 L{280+i*210} 700Z" fill="{fill}" opacity=".9"/>' for i in range(7))
-
-SCENES = {
- "plains": _sky("#d8c4a0", "#8a6a3a") + '<rect y="640" width="1600" height="260" fill="#6b4c2a"/>'
-   '<path d="M0 650 Q400 600 800 650 T1600 640 V900 H0Z" fill="#7a5a33"/>' + _dust(5, "#c9a26a", ".35") +
-   '<g transform="translate(1180 470)"><rect x="-6" y="0" width="12" height="200" fill="#3a2a16"/><g class="spin"><rect x="-80" y="-4" width="160" height="8" fill="#3a2a16"/><rect x="-4" y="-80" width="8" height="160" fill="#3a2a16"/></g></g>'
-   + _house(300, 540),
- "wheat": _sky("#9fc3e6", "#e8d9a8") + '<rect y="600" width="1600" height="300" fill="#c9a640"/>'
-   + "".join(f'<rect x="{i*40}" y="{560+(i%3)*10}" width="6" height="{80-(i%3)*10}" fill="#a8841e"/>' for i in range(40))
-   + '<circle cx="1300" cy="180" r="70" fill="#fff3c4" opacity=".9"/><g transform="translate(200 460)"><rect width="300" height="110" fill="#5a3a1c"/><rect x="60" y="-60" width="60" height="60" fill="#5a3a1c"/><circle cx="60" cy="130" r="40" fill="#222"/><circle cx="250" cy="130" r="40" fill="#222"/></g>',
- "blizzard": _sky("#3a2a1a", "#1a120a") + '<rect y="700" width="1600" height="200" fill="#1a1109"/>' + _dust(9, "#5a3f22", ".8") + _dust(6, "#2a1c0e", ".9")
-   + _house(300, 600, ".55"),
- "kitchen": _sky("#8a7a5a", "#4a3a26") + '<rect y="560" width="1600" height="340" fill="#5a4630"/><rect x="200" y="300" width="500" height="260" fill="#9c8a66"/><rect x="230" y="330" width="440" height="200" fill="#6b5a3e"/>'
-   '<rect x="900" y="480" width="520" height="80" fill="#3e2e1c"/><rect x="920" y="560" width="30" height="300" fill="#3e2e1c"/><rect x="1370" y="560" width="30" height="300" fill="#3e2e1c"/>' + _dust(4, "#c9a26a", ".25"),
- "bank": _sky("#5a5e66", "#2a2c30") + '<rect y="720" width="1600" height="180" fill="#1e1f22"/><rect x="350" y="200" width="900" height="520" fill="#8c8a80"/>'
-   '<rect x="400" y="260" width="60" height="460" fill="#b5b2a6"/><rect x="520" y="260" width="60" height="460" fill="#b5b2a6"/><rect x="1020" y="260" width="60" height="460" fill="#b5b2a6"/><rect x="1140" y="260" width="60" height="460" fill="#b5b2a6"/>'
-   '<rect x="660" y="380" width="280" height="340" fill="#2a2420"/><rect x="690" y="470" width="220" height="90" fill="#e8d7a8"/><text x="800" y="530" font-family="Georgia" font-weight="bold" font-size="54" text-anchor="middle" fill="#7a1a1a">CLOSED</text>',
- "camp": _sky("#2a3340", "#141a22") + '<rect y="680" width="1600" height="220" fill="#1a1c18"/>' + _tents()
-   + '<circle cx="820" cy="690" r="16" fill="#ff9a3a" class="flick"/><circle cx="820" cy="690" r="40" fill="#ff7a1a" opacity=".25" class="flick"/>',
- "capitol": _sky("#cfd6e3", "#7f8ea6") + '<rect y="700" width="1600" height="200" fill="#5a6a4a"/><rect x="300" y="520" width="1000" height="180" fill="#e9e6dc"/>'
-   + "".join(f'<rect x="{330+i*68}" y="540" width="22" height="160" fill="#c9c5b8"/>' for i in range(14))
-   + '<rect x="650" y="380" width="300" height="140" fill="#e9e6dc"/><path d="M620 380 A180 180 0 0 1 980 380Z" fill="#f2efe6"/><rect x="790" y="140" width="20" height="80" fill="#e9e6dc"/><circle cx="800" cy="130" r="18" fill="#e9e6dc"/>'
-   + "".join(f'<circle cx="{200+i*37}" cy="{690+(i%3)*4}" r="9" fill="#2a2a2a"/>' for i in range(34)),
- "fire": _sky("#2a140a", "#0a0503") + '<rect y="700" width="1600" height="200" fill="#120a05"/>'
-   + "".join(f'<path d="M{120+i*210} 700 L{200+i*210} 600 L{280+i*210} 700Z" fill="#3a2a1a"/><path class="flick" d="M{150+i*210} 700 Q{200+i*210} {520-(i%3)*40} {250+i*210} 700Z" fill="#ff6a1a" opacity=".85"/>' for i in range(7))
-   + _dust(5, "#3a2a1a", ".7") + '<rect x="650" y="300" width="300" height="140" fill="#2a2a2a" opacity=".6"/><path d="M620 300 A180 180 0 0 1 980 300Z" fill="#333" opacity=".6"/>',
- "roadside": _sky("#e8dcc0", "#b7a27a") + '<rect y="640" width="1600" height="260" fill="#8a7a56"/><path d="M0 760 L1600 700 L1600 740 L0 820Z" fill="#555"/>'
-   '<g transform="translate(900 560)"><rect x="0" y="60" width="360" height="90" rx="10" fill="#4a3a2a"/><rect x="70" y="0" width="200" height="80" rx="14" fill="#5a4a38"/><rect x="90" y="12" width="70" height="50" fill="#cbd6d8"/><rect x="180" y="12" width="70" height="50" fill="#cbd6d8"/><circle cx="70" cy="160" r="34" fill="#111"/><circle cx="300" cy="160" r="34" fill="#111"/><g class="steam"><circle cx="20" cy="40" r="18" fill="#fff" opacity=".6"/><circle cx="0" cy="10" r="14" fill="#fff" opacity=".5"/></g></g>'
-   + "".join(f'<path d="M{100+i*180} 640 L{160+i*180} 560 L{220+i*180} 640Z" fill="#c9bfa5"/>' for i in range(4)),
- "tent": _sky("#c9b99a", "#8c7a5a") + '<rect y="640" width="1600" height="260" fill="#7a6a4a"/><path d="M300 660 L800 300 L1300 660Z" fill="#cbbf9f"/><path d="M620 660 L800 420 L980 660Z" fill="#3a3028"/>'
-   '<rect x="1100" y="520" width="300" height="60" fill="#5a4a38"/><rect x="1120" y="580" width="20" height="60" fill="#5a4a38"/><rect x="1360" y="580" width="20" height="60" fill="#5a4a38"/>',
- "field": _sky("#dfe6ea", "#b9c7b0") + '<rect y="600" width="1600" height="300" fill="#5f7a3f"/>'
-   + "".join(f'<path d="M0 {620+i*45} Q800 {600+i*45} 1600 {620+i*45}" stroke="#4a6130" stroke-width="10" fill="none"/>' for i in range(7))
-   + "".join(f'<ellipse cx="{150+i*180}" cy="{660+(i%2)*60}" rx="26" ry="40" fill="#2a2a2a"/>' for i in range(8)),
- "office": _sky("#4a4238", "#2a2520") + '<rect y="620" width="1600" height="280" fill="#2a2016"/><rect x="200" y="200" width="1200" height="420" fill="#3a3028"/><rect x="260" y="240" width="320" height="300" fill="#6f7a86"/><rect x="700" y="240" width="320" height="300" fill="#6f7a86"/>'
-   '<rect x="300" y="620" width="1000" height="40" fill="#5a3a1c"/><rect x="340" y="660" width="40" height="200" fill="#4a2e14"/><rect x="1220" y="660" width="40" height="200" fill="#4a2e14"/>'
-   '<rect x="520" y="560" width="200" height="60" fill="#f2ead6"/><rect x="760" y="565" width="200" height="55" fill="#f2ead6"/><rect x="1020" y="540" width="30" height="80" fill="#1a1a1a"/>',
- "radio": _sky("#2a2420", "#120e0a") + '<rect y="640" width="1600" height="260" fill="#1a140e"/><rect x="620" y="360" width="360" height="280" rx="30" fill="#5a3a1c"/><rect x="660" y="400" width="280" height="120" rx="12" fill="#2a1c0e"/><circle cx="700" cy="580" r="24" fill="#c9a26a"/><circle cx="900" cy="580" r="24" fill="#c9a26a"/>'
-   '<circle cx="800" cy="460" r="80" fill="#e8b547" opacity=".12" class="flick"/>',
- "factory": _sky("#8a8f96", "#4a4f56") + '<rect y="640" width="1600" height="260" fill="#3a3a3a"/><rect x="200" y="400" width="1200" height="240" fill="#5a4a3a"/>'
-   + "".join(f'<rect x="{300+i*140}" y="440" width="60" height="80" fill="#c9d4e0"/>' for i in range(8))
-   + "".join(f'<rect x="{360+i*300}" y="240" width="50" height="160" fill="#3a3030"/><g class="smoke"><circle cx="{385+i*300}" cy="220" r="30" fill="#ccc" opacity=".6"/><circle cx="{400+i*300}" cy="170" r="40" fill="#ddd" opacity=".45"/></g>' for i in range(4)),
- "court": _sky("#dfe3ea", "#9aa3b3") + '<rect y="700" width="1600" height="200" fill="#6a6a6a"/><rect x="250" y="440" width="1100" height="260" fill="#eeeae0"/>'
-   + "".join(f'<rect x="{300+i*70}" y="460" width="24" height="240" fill="#cfcabc"/>' for i in range(15))
-   + '<path d="M230 440 L800 300 L1370 440Z" fill="#f4f1e8"/>',
- "train": _sky("#6a7a8a", "#2a3038") + '<rect y="640" width="1600" height="260" fill="#2a2620"/><rect y="700" width="1600" height="14" fill="#555"/>'
-   + "".join(f'<rect x="{i*330}" y="520" width="300" height="180" rx="6" fill="#5a3a2a"/><rect x="{i*330+20}" y="540" width="260" height="20" fill="#3a2418"/><circle cx="{i*330+60}" cy="705" r="30" fill="#111"/><circle cx="{i*330+240}" cy="705" r="30" fill="#111"/>' for i in range(5)),
- "street": _sky("#7a7a7a", "#3a3a3a") + '<rect y="700" width="1600" height="200" fill="#2a2a2a"/>'
-   + "".join(f'<rect x="{i*200}" y="{300+(i%3)*60}" width="180" height="{400-(i%3)*60}" fill="#5a5048"/>' + "".join(f'<rect x="{i*200+20+j*50}" y="{340+(i%3)*60+k*70}" width="24" height="36" fill="#cfd6d8" opacity=".7"/>' for j in range(3) for k in range(4)) for i in range(8))
-   + _dust(6, "#777", ".45") + "".join(f'<circle cx="{150+i*45}" cy="{690+(i%3)*4}" r="9" fill="#111"/>' for i in range(30)),
- "trailer": _sky("#b9c7d8", "#7a8a6a") + '<rect y="640" width="1600" height="260" fill="#5a6a3a"/><rect x="400" y="440" width="800" height="200" rx="40" fill="#cfd6d8"/><rect x="440" y="480" width="120" height="80" fill="#5a6a7a"/><rect x="700" y="480" width="120" height="80" fill="#5a6a7a"/><rect x="960" y="480" width="120" height="80" fill="#5a6a7a"/><rect x="560" y="560" width="80" height="80" fill="#3a3a3a"/><circle cx="520" cy="660" r="30" fill="#111"/><circle cx="1080" cy="660" r="30" fill="#111"/>',
- "dark": '<rect width="1600" height="900" fill="#0b0907"/>',
-}
-
 SCENE_CSS = """
-.scene svg{width:100%;height:100%;display:block}
-.scene .drift{animation:drift 14s linear infinite}.scene .d1{animation-duration:19s;animation-direction:reverse}.scene .d2{animation-duration:24s}
-@keyframes drift{0%{transform:translateX(-120px)}100%{transform:translateX(120px)}}
-.scene .spin{animation:spin 6s linear infinite;transform-origin:0 0}@keyframes spin{to{transform:rotate(360deg)}}
-.scene .flick{animation:flick .35s ease-in-out infinite alternate}@keyframes flick{to{opacity:.55;transform:scale(1.08)}}
-.scene .steam{animation:steam 2.4s ease-in-out infinite}@keyframes steam{0%{transform:translateY(0);opacity:.7}100%{transform:translateY(-40px);opacity:0}}
-.scene .smoke{animation:smoke 5s linear infinite}@keyframes smoke{0%{transform:translateY(0)}100%{transform:translateY(-60px);opacity:0}}
+.scene{background:#0b0907 center center/cover no-repeat;animation:kb 28s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
 """
 
-# ------------------------------------------------------------------ game-over cutscenes (inline SVG)
+# ------------------------------------------------------------------ game-over cutscenes (meme GIFs in memes/, rotated at random)
+# cut key (from the routes) -> meme family. MEMES lists the files of each family; the engine picks one at random every time.
 CUTSCENES = {
- "ledger": '<svg viewBox="0 0 600 340"><rect x="40" y="30" width="520" height="280" rx="8" fill="#f2ead6" stroke="#6b4c2a" stroke-width="6"/><text x="300" y="90" text-anchor="middle" font-family="Georgia" font-size="30" fill="#3a2a16">FARM LEDGER · HARVEST</text><text x="80" y="160" font-family="Georgia" font-size="26" fill="#3a2a16">Acres planted ........... 640</text><text x="80" y="210" font-family="Georgia" font-size="26" fill="#3a2a16">Bushels harvested ......</text><text class="pop" x="440" y="212" font-family="Georgia" font-weight="bold" font-size="40" fill="#8a1a1a">0</text><text x="80" y="265" font-family="Georgia" font-size="22" fill="#6b4c2a" font-style="italic">Topsoil: see Kansas.</text></svg>',
- "radiator": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#1a1a1a"/><rect x="120" y="180" width="360" height="90" rx="10" fill="#4a3a2a"/><rect x="190" y="120" width="200" height="80" rx="14" fill="#5a4a38"/><circle cx="190" cy="280" r="34" fill="#111"/><circle cx="420" cy="280" r="34" fill="#111"/><g class="rise"><circle cx="130" cy="150" r="22" fill="#fff" opacity=".7"/><circle cx="110" cy="110" r="18" fill="#fff" opacity=".5"/><circle cx="150" cy="80" r="14" fill="#fff" opacity=".35"/></g><text x="300" y="60" text-anchor="middle" font-family="Arial Black" font-size="34" fill="#ff6a3a">HSSSSSSSSS</text></svg>',
- "notires": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#c9b99a"/><rect x="120" y="180" width="360" height="90" rx="10" fill="#4a3a2a"/><rect x="190" y="120" width="200" height="80" rx="14" fill="#5a4a38"/><rect x="150" y="270" width="80" height="30" fill="#5a3a1c"/><rect x="380" y="270" width="80" height="30" fill="#5a3a1c"/><text class="pop" x="300" y="70" text-anchor="middle" font-family="Georgia" font-size="28" fill="#3a2a16">FOR SALE: TIRES</text><text class="pop" x="300" y="325" text-anchor="middle" font-family="Georgia" font-size="22" fill="#8a1a1a" font-style="italic">Quantity on hand: 0.</text></svg>',
- "brawl": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#2a2420"/><ellipse class="shake" cx="300" cy="220" rx="200" ry="80" fill="#8a7a66"/><text class="pop" x="150" y="120" font-family="Arial Black" font-size="48" fill="#ffd24a">POW</text><text class="pop" x="340" y="90" font-family="Arial Black" font-size="48" fill="#ff6a3a">BIFF</text><text class="pop" x="250" y="300" font-family="Arial Black" font-size="40" fill="#fff">OOF</text></svg>',
- "blank": '<svg viewBox="0 0 600 340"><rect x="110" y="20" width="380" height="300" fill="#f4efe2" stroke="#6b4c2a" stroke-width="5"/><text x="300" y="70" text-anchor="middle" font-family="Georgia" font-size="22" fill="#3a2a16">THE ATLANTIC MONTHLY · MAY 1936</text><text x="300" y="110" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="20" fill="#3a2a16">Letters from the Dust Bowl</text><text x="300" y="140" text-anchor="middle" font-family="Georgia" font-size="16" fill="#8a1a1a">by Nobody</text><line x1="150" y1="190" x2="450" y2="190" stroke="#ccc"/><line x1="150" y1="220" x2="450" y2="220" stroke="#ccc"/><line x1="150" y1="250" x2="450" y2="250" stroke="#ccc"/><line x1="150" y1="280" x2="450" y2="280" stroke="#ccc"/></svg>',
- "suitcases": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#c9b99a"/>' + "".join(f'<g class="pop" style="animation-delay:{i*.15}s"><rect x="{40+i*78}" y="{200-(i%2)*30}" width="66" height="50" rx="6" fill="#5a3a1c"/><rect x="{62+i*78}" y="{190-(i%2)*30}" width="22" height="10" fill="#3a2a16"/></g>' for i in range(7)) + '<text x="300" y="100" text-anchor="middle" font-family="Georgia" font-size="28" fill="#3a2a16">Seven suitcases. Seven addresses.</text><text x="300" y="300" text-anchor="middle" font-family="Georgia" font-size="22" fill="#8a1a1a" font-style="italic">They are all back by Tuesday.</text></svg>',
- "wind": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#8a6a3a"/><ellipse class="shake" cx="300" cy="180" rx="240" ry="90" fill="#b78a4a" opacity=".8"/><text x="300" y="120" text-anchor="middle" font-family="Georgia" font-size="30" fill="#2a1c0e">THE WIND TAKES A VOTE</text><text x="300" y="200" text-anchor="middle" font-family="Georgia" font-size="26" fill="#2a1c0e">Wind: 1 &#160;&#160; You: 0</text><text x="300" y="280" text-anchor="middle" font-family="Georgia" font-size="22" fill="#2a1c0e" font-style="italic">Your topsoil is now in Ohio.</text></svg>',
- "cash": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#e8dcc0"/><rect x="60" y="60" width="480" height="220" rx="12" fill="#f2ead6" stroke="#6b4c2a" stroke-width="5"/><text x="300" y="120" text-anchor="middle" font-family="Georgia" font-size="26" fill="#3a2a16">Gas to California ........ $18.00</text><text x="300" y="170" text-anchor="middle" font-family="Georgia" font-size="26" fill="#3a2a16">Food for three ............ $9.00</text><text x="300" y="235" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="30" fill="#8a1a1a" class="pop">Cash in the jar ............ $4.10</text></svg>',
- "steps": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#2a3340"/>' + "".join(f'<rect x="{60+i*20}" y="{300-i*22}" width="{480-i*40}" height="22" fill="#cfcabc"/>' for i in range(8)) + '<text class="pop" x="300" y="90" text-anchor="middle" font-family="Arial Black" font-size="40" fill="#ffd24a">NOPE.</text></svg>',
- "shirt": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#3a3a2a"/><g class="shrink" style="transform-origin:300px 190px"><path d="M200 120 L260 90 L300 110 L340 90 L400 120 L380 170 L350 160 L350 300 L250 300 L250 160 L220 170Z" fill="#8a7a4a"/></g><text x="300" y="60" text-anchor="middle" font-family="Georgia" font-size="26" fill="#f2e8d5">Wash cold. Hang dry.</text><text x="300" y="325" text-anchor="middle" font-family="Georgia" font-size="22" fill="#ffd24a" font-style="italic">It shrinks anyway. So does the movement.</text></svg>',
- "stamp": '<svg viewBox="0 0 600 340"><rect x="80" y="40" width="440" height="260" fill="#f2ead6" stroke="#6b4c2a" stroke-width="5"/><line x1="120" y1="100" x2="480" y2="100" stroke="#999"/><line x1="120" y1="140" x2="480" y2="140" stroke="#999"/><line x1="120" y1="180" x2="480" y2="180" stroke="#999"/><line x1="120" y1="220" x2="480" y2="220" stroke="#999"/><g class="pop" style="transform-origin:300px 170px"><rect x="150" y="120" width="300" height="100" fill="none" stroke="#8a1a1a" stroke-width="8" transform="rotate(-12 300 170)"/><text x="300" y="190" text-anchor="middle" font-family="Arial Black" font-size="46" fill="#8a1a1a" transform="rotate(-12 300 170)">NO BILL</text></g></svg>',
- "chair": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#2a2520"/><rect x="200" y="200" width="200" height="20" fill="#5a3a1c"/><rect x="210" y="220" width="16" height="90" fill="#5a3a1c"/><rect x="374" y="220" width="16" height="90" fill="#5a3a1c"/><rect x="210" y="90" width="16" height="110" fill="#5a3a1c"/><rect x="374" y="90" width="16" height="110" fill="#5a3a1c"/><rect x="210" y="90" width="180" height="20" fill="#5a3a1c"/><text x="300" y="60" text-anchor="middle" font-family="Georgia" font-size="26" fill="#f2e8d5">An empty chair at the Cabinet table.</text><text x="300" y="320" text-anchor="middle" font-family="Georgia" font-size="20" fill="#ffd24a" font-style="italic">The next woman sits in one in 1953.</text></svg>',
- "clock": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#1a1a2a"/><circle cx="300" cy="170" r="120" fill="#f2ead6" stroke="#6b4c2a" stroke-width="8"/><line x1="300" y1="170" x2="300" y2="80" stroke="#1a1a1a" stroke-width="8"/><line class="spin" style="transform-origin:300px 170px" x1="300" y1="170" x2="370" y2="170" stroke="#8a1a1a" stroke-width="6"/><text x="300" y="320" text-anchor="middle" font-family="Georgia" font-size="22" fill="#ffd24a" font-style="italic">Congress convenes. Your report does not.</text></svg>',
- "paper": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#dcd4c0"/><rect x="120" y="30" width="360" height="280" fill="#f7f3ea" stroke="#333" stroke-width="3"/><text x="300" y="80" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="22" fill="#111">THE OREGONIAN · JAN 1936</text><text x="300" y="130" text-anchor="middle" font-family="Georgia" font-size="18" fill="#111">BONUS PAID TO VETERANS</text><text x="300" y="160" text-anchor="middle" font-family="Georgia" font-size="14" fill="#555">Congress overrides veto, 76 to 19</text><text x="300" y="250" text-anchor="middle" font-family="Georgia" font-size="18" fill="#8a1a1a" font-style="italic">You read about it. From the couch.</text></svg>',
- "gavel": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#2a2520"/><g class="pop" style="transform-origin:300px 170px"><rect x="180" y="150" width="240" height="60" rx="10" fill="#8a5a2a"/><rect x="290" y="210" width="20" height="90" fill="#8a5a2a"/></g><text x="300" y="80" text-anchor="middle" font-family="Arial Black" font-size="34" fill="#ffd24a">UNCONSTITUTIONAL</text><text x="300" y="325" text-anchor="middle" font-family="Georgia" font-size="20" fill="#f2e8d5" font-style="italic">The Court sends its regards. Again.</text></svg>',
- "pride": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#e8dcc0"/><rect x="60" y="50" width="480" height="240" rx="12" fill="#f2ead6" stroke="#6b4c2a" stroke-width="5"/><text x="300" y="110" text-anchor="middle" font-family="Georgia" font-size="28" fill="#3a2a16">HOUSEHOLD ACCOUNTS · JULY 1933</text><text x="300" y="170" text-anchor="middle" font-family="Georgia" font-size="26" fill="#3a2a16">Pride ............................ 1</text><text class="pop" x="300" y="225" text-anchor="middle" font-family="Georgia" font-weight="bold" font-size="30" fill="#8a1a1a">Flour ............................ 0</text><text x="300" y="270" text-anchor="middle" font-family="Georgia" font-size="20" fill="#6b4c2a" font-style="italic">The neighbor\'s check came Tuesday.</text></svg>',
- "mob": '<svg viewBox="0 0 600 340"><rect width="600" height="340" fill="#1a1a1a"/>' + "".join(f'<circle class="pop" style="animation-delay:{i*.05}s" cx="{40+i*38}" cy="{250-(i%3)*25}" r="16" fill="#777"/>' for i in range(14)) + '<rect x="120" y="60" width="360" height="90" fill="#cfcabc"/><text class="shake" x="300" y="120" text-anchor="middle" font-family="Arial Black" font-size="30" fill="#8a1a1a">CAPITOL POLICE</text></svg>',
+ "ledger": "broke", "pride": "bobby", "wind": "dust", "blank": "facepalm", "cash": "broke",
+ "suitcases": "yzma", "radiator": "terrytate", "notires": "facepalm",
+ "paper": "rickroll", "brawl": "terrytate", "mob": "bobby", "shirt": "yzma",
+ "chair": "rickroll", "stamp": "facepalm", "gavel": "gameover", "clock": "trombone", "steps": "bobby",
 }
+import os as _os
+def meme_pool():
+    root = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "memes")
+    pool = {}
+    for f in sorted(_os.listdir(root)):
+        if f.lower().endswith(".gif"):
+            pool.setdefault(f.rsplit("_", 1)[0], []).append("memes/" + f)
+    return pool
 
 ENGINE_CSS = r"""
 *{margin:0;padding:0;box-sizing:border-box}
@@ -139,7 +89,7 @@ html,body{height:100%;background:#0b0907;color:#f2e8d5;font-family:Georgia,'Time
 .slide{position:absolute;inset:0;display:none;opacity:0;transition:opacity .6s ease}
 .slide.active{display:block;opacity:1}
 .scene{position:absolute;inset:0;z-index:0}
-.scene::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.55))}
+.scene::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.45))}
 .content{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:3vh 4vw 0}
 .year{font-family:'Bangers','Arial Black',Impact,sans-serif;letter-spacing:2px;font-size:clamp(1rem,1.6vw,1.3rem);color:var(--c);text-shadow:0 2px 6px #000}
 .title{font-family:'Bangers','Arial Black',Impact,sans-serif;font-size:clamp(1.6rem,3.6vw,3rem);letter-spacing:2px;color:#f2e8d5;text-shadow:2px 2px 0 #000,0 0 18px rgba(0,0,0,.6);margin:.4vh 0 1.4vh;line-height:1}
@@ -158,12 +108,13 @@ html,body{height:100%;background:#0b0907;color:#f2e8d5;font-family:Georgia,'Time
 .intro .box{max-width:66%;background:rgba(14,10,6,.62);font-size:clamp(1.05rem,1.9vw,1.45rem)}
 .intro .title{font-size:clamp(2.2rem,5vw,4.2rem);color:var(--c)}
 .portrait{position:absolute;right:5vw;top:9vh;width:clamp(160px,20vw,300px);z-index:2;filter:drop-shadow(0 0 18px rgba(0,0,0,.7))}
-.portrait svg{width:100%;height:auto}
+.portrait img,.portrait svg{width:100%;height:auto;border:5px solid var(--c);border-radius:10px;background:#000}
 .gameover .content{align-items:center;text-align:center}
+.gameover .scene{filter:grayscale(.6) brightness(.55)}
 .gameover .title{color:#ff5a3a;animation:shake .5s ease}
 .cut{width:min(52vw,560px);max-height:40vh;margin:0 auto 1.5vh;border:4px solid #3a2a1a;border-radius:10px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden}
-.cut svg{width:100%;height:100%;display:block}
-.gameover .box{max-width:70%;text-align:left;border-left-color:#ff5a3a}
+.cut img{width:100%;height:auto;max-height:40vh;object-fit:contain;display:block;background:#000}
+.gameover .box{max-width:70%;text-align:left;border-left-color:#ff5a3a;font-size:clamp(.9rem,1.5vw,1.15rem);line-height:1.4;padding:1.4vh 2vw}
 .gameover .btn{border-color:#ff5a3a}
 .fact{margin-top:1vh;padding-top:1vh;border-top:1px solid rgba(255,255,255,.2);color:#f6d78a}
 .review .box{max-width:78%;max-height:62vh;overflow:auto}
@@ -202,6 +153,7 @@ const TIMELINE = __TIMELINE__;
 const ROUTE_COLORS = __COLORS__;
 const SCENES = __SCENES__;
 const CUTSCENES = __CUTS__;
+const MEMES = __MEMES__;
 const BUTTON_SOUNDS = __SOUNDS__;
 const TRACKER_URL = __TRACKER__;
 const GAME_NAME = __GAME__;
@@ -250,9 +202,12 @@ function render(id){
   const g=document.getElementById('game');
   g.querySelectorAll('.slide').forEach(el=>{ el.classList.remove('active'); setTimeout(()=>el.remove(),650); });
   const el=document.createElement('div'); el.className='slide '+s.type; el.style.setProperty('--c',ROUTE.color);
-  let h='<div class="scene">'+(SCENES[s.scene||'dark']||SCENES.dark)+'</div><div class="content">';
+  let pf=s.photo||(s.scene&&SCENES[s.scene]);
+  if(!pf&&s.type==='gameover'&&lastDecision){ const d=SLIDES.find(x=>x.id===lastDecision); pf=d&&(d.photo||SCENES[d.scene]); }
+  const photo='images/'+(pf||SCENES.dark);
+  let h='<div class="scene" style="background-image:url(&quot;'+photo+'&quot;)"></div><div class="content">';
   if(s.year&&s.type!=='gameover') h+='<div class="year">'+s.year+'</div>';
-  if(s.type==='gameover') h+='<div class="title">GAME OVER</div><div class="cut">'+(CUTSCENES[s.cut]||'')+'</div>';
+  if(s.type==='gameover'){ const fam=MEMES[CUTSCENES[s.cut]]||MEMES.gameover||[]; const gif=fam.length?fam[Math.floor(Math.random()*fam.length)]:''; h+='<div class="title">GAME OVER</div>'+(gif?'<div class="cut"><img src="'+gif+'" alt=""></div>':''); }
   else if(s.title) h+='<div class="title">'+s.title+'</div>';
   if(s.type==='review'){ h+=reviewHTML(); }
   else {
@@ -263,7 +218,7 @@ function render(id){
     h+='</div>';
   }
   h+='</div>';
-  if(s.type==='intro'&&ROUTE.portrait) h+='<div class="portrait">'+ROUTE.portrait+'</div>';
+  if(s.type==='intro'&&ROUTE.portrait) h+='<div class="portrait">'+(ROUTE.portrait.indexOf('<')===0?ROUTE.portrait:'<img src="images/'+ROUTE.portrait+'" alt="">')+'</div>';
   let btns=(s.buttons||[]).map((b,i)=>Object.assign({_i:i},b));
   if(s.type==='decision'){ for(let i=btns.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [btns[i],btns[j]]=[btns[j],btns[i]]; } }
   h+='<div class="buttons">'+btns.map(b=>'<button class="btn" data-i="'+b._i+'">'+b.text+'</button>').join('')+'</div>';
@@ -291,7 +246,7 @@ function choose(s,i){
     const tgt=SLIDES.find(x=>x.id===b.target);
     if(tgt&&tgt.type==='gameover'){ restarts++; } else if(b.log){ chronicle.push({when:s.year||'',text:b.log}); }
   } else if(s.log&&!chronicle.find(c=>c.text===s.log)) chronicle.push({when:s.year||'',text:s.log});
-  if(b.target==='BACK'){ render(s.back||lastDecision); return; }
+  if(b.target==='BACK'){ chronicle=[]; render(SLIDES[0].id); return; }   // GAME OVER = start the life over
   render(b.target);
 }
 function scoreObj(){ const dec=SLIDES.filter(x=>x.type==='decision'); let k=0; dec.forEach(d=>{ if(firstPick[d.id]) k++; }); const n=dec.length; return {k,n,pct:n?Math.round(100*k/n):0}; }
@@ -300,7 +255,7 @@ function reviewHTML(){
   let h='<div class="box"><div class="score">MY CHRONICLE · '+ROUTE.name.toUpperCase()+' · '+sc.k+' / '+sc.n+' first choices held up</div><ol>';
   chronicle.forEach(c=>{ h+='<li><em>'+c.when+'</em> — '+c.text+'</li>'; });
   if(!chronicle.length) h+='<li>(no entries)</li>';
-  h+='</ol><div class="fact">Times the road ended and I had to choose again: '+restarts+'.</div></div>';
+  h+='</ol><div class="fact">Times I hit GAME OVER and started this life over: '+restarts+'.</div></div>';
   return h;
 }
 // ---------------- tracker ----------------
@@ -361,8 +316,8 @@ __JS__
                    .replace("__ROUTE__", rj)
                    .replace("__TIMELINE__", json.dumps(TIMELINE, ensure_ascii=False))
                    .replace("__COLORS__", json.dumps(ROUTE_COLORS))
-                   .replace("__SCENES__", json.dumps({k: '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">' + v + '</svg>' for k, v in SCENES.items()}))
-                   .replace("__CUTS__", json.dumps(CUTSCENES))
+                   .replace("__SCENES__", json.dumps(SCENES))
+                   .replace("__CUTS__", json.dumps(CUTSCENES)).replace("__MEMES__", json.dumps(meme_pool()))
                    .replace("__SOUNDS__", json.dumps({"click": sounds["click"], "gameover": sounds["gameover"]}))
                    .replace("__TRACKER__", json.dumps(TRACKER_URL))
                    .replace("__GAME__", json.dumps(GAME_NAME)))

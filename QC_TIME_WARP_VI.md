@@ -33,3 +33,12 @@ The game never states the brief's underlying question about control; the end sli
 - Pages are ~350 KB each; the three MP3s are referenced files (26 MB total), as in Time Warp V.
 - Screenshots in the browser pane lag the CSS fades by a second or two; that is the capture, not the page.
 - No lesson plans or decks were edited. Nothing was shared or emailed.
+
+## QC after the 2026-11-29 rebuild (photos, memes, restart)
+- `build/build.py`: 0 errors on all four routes (targets, reachability, ticks, cut keys, and now every photo file present).
+- Asset check against the local server: 211 referenced files (65 photos, 4 cards, 34 GIFs) all return 200.
+- Built pages pass `node --check` (a quoting bug in the first pass was caught this way and fixed).
+- Browser pane: intro, decision, game-over and restart checked on Henderson; Perkins intro and the hub cards checked; game-over shows a GIF over
+  the greyed decision photo and "Try Again (Back to Start)" returns to slide 0.
+- Live check after push: see SUMMARY.md.
+
