@@ -32,7 +32,7 @@ def lines(n, gap=27):
 text("Time Warp VI: Dust and Dollars  |  Worksheet", 15, True, dy=18)
 text("Unit 4: The Great Depression and the New Deal  |  Short answer", 9, dy=22)
 text("Name: ____________________________   Period: _____   Date: ____________", 11, dy=24)
-wrap("Play the route your teacher assigns. The right choice is always what REALLY happened. Choose wrong and you go back to that decision, so keep count. Answer in 2 to 3 sentences, using what happened in the game as your evidence.")
+wrap("Play the route your teacher assigns. The right choice is always what REALLY happened. Choose wrong and it is GAME OVER: you start that life over from the beginning, so read carefully and keep count of your restarts. Answer in 2 to 3 sentences, using what happened in the game as your evidence.")
 y += 8
 text("MY ROUTE (circle one):", 10.5, True, dy=15)
 text("Caroline Henderson        Florence Owens Thompson        Walter Waters        Frances Perkins", 10.5, False, dy=20)

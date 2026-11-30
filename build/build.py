@@ -86,7 +86,9 @@ def hub(routes):
 html,body {{ width:100%; min-height:100%; background:#0b0907; font-family:'Bangers','Arial Black',Impact,sans-serif; overflow-x:hidden; }}
 .screen {{ display:none; min-height:100vh; width:100%; position:relative; }}
 .screen.active {{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4vh 3vw; }}
-.bg {{ position:fixed; inset:0; z-index:0; background:radial-gradient(ellipse at 50% 0%, rgba(217,164,65,.14), transparent 60%), linear-gradient(160deg,#1a1206 0%, #0b0907 55%, #050403 100%); }}
+.bg {{ position:fixed; inset:0; z-index:0; background:linear-gradient(160deg, rgba(26,18,6,.82) 0%, rgba(11,9,7,.86) 55%, rgba(5,4,3,.92) 100%), url(images/fleeing_dust_1936.jpg) center/cover no-repeat; }}
+body.title .bg {{ background:linear-gradient(180deg, rgba(11,9,7,.25), rgba(11,9,7,.6)), url(images/fleeing_dust_1936.jpg) center/cover no-repeat; filter:sepia(.3) contrast(1.05); }}
+body.title .dust {{ display:none; }}
 .bg::after {{ content:''; position:fixed; inset:0; background-image:repeating-linear-gradient(90deg, rgba(217,164,65,.035) 0 2px, transparent 2px 60px); }}
 .dust {{ position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.35; }}
 .dust svg {{ width:100%; height:100%; }}
@@ -119,7 +121,7 @@ h2 {{ font-size:clamp(1.2rem,3.5vw,2.4rem); color:#f2e8d5; letter-spacing:4px; m
 .tl .rail i.lit {{ background:var(--tc); box-shadow:0 0 8px var(--tc); border-color:#000; }}
 .tl .yrs2 {{ display:flex; justify-content:space-between; }}
 </style></head>
-<body>
+<body class="title">
 <div class="bg"></div>
 <div class="dust"><svg viewBox="0 0 1600 900" preserveAspectRatio="none">{engine._dust(6, "#8a6a3a", ".5")}</svg></div>
 <div class="credit">Time Warp VI &mdash; 11th Grade U.S. History &middot; For educational use only.</div>
@@ -159,7 +161,7 @@ function hubTL(){{ var lit={{}}; try{{ lit=JSON.parse(localStorage.getItem('tw6_
   h+='</div><div class="yrs2"><span>1929</span><span>1931</span><span>1933</span><span>1935</span><span>1937</span><span>1939</span><span>1941</span></div>';
   document.getElementById('hubtl').innerHTML=h; }}
 function play(){{ var a=document.getElementById('m-hub'); if(a){{ a.volume=0.3; a.play().catch(function(){{}}); }} }}
-function show(id){{ document.querySelectorAll('.screen').forEach(function(s){{ s.classList.remove('active'); }}); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); if(id==='s2') hubTL(); play(); }}
+function show(id){{ document.body.classList.toggle('title', id==='s0'); document.querySelectorAll('.screen').forEach(function(s){{ s.classList.remove('active'); }}); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); if(id==='s2') hubTL(); play(); }}
 function tf(){{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }}
 document.addEventListener('keydown', function(e){{ if(e.key==='f'||e.key==='F') tf(); }});
 document.addEventListener('click', function(){{ play(); }}, {{once:true}});
