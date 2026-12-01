@@ -143,7 +143,6 @@ html,body{height:100%;background:#0b0907;color:#f2e8d5;font-family:Georgia,'Time
 #fsb:hover{opacity:1}
 #home{position:fixed;top:1vh;left:1vw;z-index:60;background:rgba(0,0,0,.55);color:#f2e8d5;border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:.5vh 1vw;font:.8rem Arial;cursor:pointer;opacity:.6;text-decoration:none}
 #home:hover{opacity:1}
-.skip{position:fixed;right:1vw;bottom:72px;z-index:60;font:.75rem Arial;color:#8a7a5a;background:rgba(0,0,0,.4);border:1px solid #3a2a16;border-radius:4px;padding:3px 8px;cursor:pointer}
 """
 
 ENGINE_JS = r"""
@@ -286,7 +285,6 @@ window.ACETracker={ clearIdentity(){ try{ localStorage.removeItem(ID_KEY);}catch
 // ---------------- boot ----------------
 function tf(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 document.addEventListener('keydown',e=>{ if(e.key==='f'||e.key==='F') tf(); });
-document.getElementById('skip').addEventListener('click',()=>{ clearTimers(); document.querySelectorAll('.slide.active .line').forEach(l=>l.classList.add('on')); const b=document.querySelector('.slide.active .buttons'); if(b) b.classList.add('on'); });
 document.addEventListener('click',()=>musicOn(),{once:true});
 window.addEventListener('load',()=>{ tlBuild(); if(!identity) clockIn(); render(SLIDES[0].id); });
 """
@@ -303,7 +301,6 @@ __SCENECSS__
 <body>
 <a id="home" href="index.html?back=1">&#8592; Hub</a>
 <button id="fsb" onclick="tf()">&#x26F6; Fullscreen</button>
-<button class="skip" id="skip" title="Show the whole slide now">show all &#9654;</button>
 <div id="game"></div>
 <div id="tl"></div>
 <audio id="bg" loop preload="auto"><source src="__MUSIC__" type="audio/mpeg"></audio>
