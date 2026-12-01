@@ -129,7 +129,7 @@ const EVENTS = __EVENTS_JSON__;
 const SLIDES = __SLIDES_JSON__;
 const CREDITS = __CREDITS_JSON__;
 const SFX = { click:'assets/sfx/click.wav', turn:'assets/sfx/turn.wav', decide:'assets/sfx/decide.wav', gameover:'assets/sfx/gameover.wav', reveal:'assets/sfx/reveal.wav' };
-const TRACKER = { url:'__TRACKER_URL__', game:'Time Warp VI Dust and Dollars' };
+const TRACKER = { url:'__TRACKER_URL__', game:'Time Warp VI Dust and Dollars (Six Lives)' };
 const LINE_MS = 1800, BTN_EXTRA_MS = { decision:2600, story:1600, reveal:1600, gameover:1200, intro:0, review:0 };
 
 /* ---------- state ---------- */
@@ -253,7 +253,7 @@ try { identity = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
 function postScore(){
   if(posted) return; posted = true; const t = scoreTotals();
   const payload = { timestamp:new Date().toISOString(), game:TRACKER.game, period:identity?identity.period:'', firstName:identity?identity.firstName:'(anonymous)', lastName:identity?identity.lastName:'', studentId:identity?(identity.studentId||''):'',
-    status:'character_complete', score: t.score + '/' + t.max, restarts:restarts, timeSpent:Math.round((Date.now()-t0)/1000), path:ROUTE.name };
+    status:'character_complete', score: Math.round(t.score / Math.max(1, t.max) * 100), restarts:restarts, timeSpent:Math.round((Date.now()-t0)/1000), path:ROUTE.name };
   if(!TRACKER.url){ console.warn('[ACET] tracker not configured', payload); return; }
   try { const ok = navigator.sendBeacon && navigator.sendBeacon(TRACKER.url, new Blob([JSON.stringify(payload)], { type:'text/plain' })); if(!ok) throw new Error('beacon refused'); }
   catch(e){ try { fetch(TRACKER.url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(payload), keepalive:true }).catch(()=>{}); } catch(e2){} }

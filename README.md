@@ -2,7 +2,10 @@
 
 11th Grade U.S. History · Unit 4, The Great Depression and the New Deal · one 50-minute period.
 
-Live: https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/
+Live (six-lives edition): https://mrjorgensenshistory.github.io/Time-Warp-VI-Dust-and-Dollars/six/
+
+The four-route build made on the PC lives on branch `master` and is served at the repo's main link. This branch (`main`) is the
+six-route edition; its `docs/` folder is copied into `master`'s `six/` folder to publish it. Tracker sheet: "Tracker — Time Warp VI Dust and Dollars (Six Lives)".
 
 Six real lives, first person, present tense. Students finish at least two routes and fill in the worksheet for one.
 A shared timeline across the top of every route shows the other five lives moving while theirs does.
@@ -46,10 +49,10 @@ The review slide (stacked timeline, decisions, score) is generated and posts to 
 
 ## Tracker
 
-Posts to the existing ACE Game Tracker web app with the same payload as Time Warp V plus `score`.
-The script files rows by game name into the sheet **Tracker — Time Warp VI Dust and Dollars (25-26)**.
+Posts to the existing ACE Game Tracker web app with the same payload as Time Warp V plus `score` (a percent).
+The script files rows by game name into its own sheet for **Time Warp VI Dust and Dollars (Six Lives)**.
 Period dropdown is **P4 / P5 / P6**.
 
 ## Deploy
 
-Pages serves the `docs/` folder on `main`. Pages sends `Cache-Control: max-age=600`, so students need a hard refresh after an update.
+Copy `docs/` into `master`'s `six/` folder and push `master`; Pages serves `master` root. Pages sends `Cache-Control: max-age=600`, so students need a hard refresh after an update.
