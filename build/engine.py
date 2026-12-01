@@ -103,6 +103,7 @@ html,body{height:100%;background:#0b0907;color:#f2e8d5;font-family:Georgia,'Time
 .buttons{position:absolute;left:0;right:0;bottom:2.5vh;display:flex;gap:1.4vw;justify-content:center;flex-wrap:wrap;padding:0 3vw;z-index:3;opacity:0;pointer-events:none;transition:opacity .6s}
 .buttons.on{opacity:1;pointer-events:auto}
 .btn{background:rgba(242,232,213,.93);color:#1a120a;border:3px solid var(--c);border-radius:8px;padding:1.4vh 2.2vw;font-family:'Arial Black',Arial,sans-serif;font-size:clamp(.78rem,1.25vw,1.05rem);cursor:pointer;min-width:14vw;max-width:30vw;text-align:center;transition:transform .15s,box-shadow .15s}
+.skip{position:fixed;right:1vw;bottom:72px;z-index:60;font:.75rem Arial;color:#E8B547;background:rgba(0,0,0,.5);border:1px solid #6b5728;border-radius:4px;padding:3px 8px;cursor:pointer}
 .btn:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.5)}
 .decision .btn{min-width:20vw}
 .intro .box{max-width:66%;background:rgba(14,10,6,.62);font-size:clamp(1.05rem,1.9vw,1.45rem)}
@@ -157,6 +158,11 @@ const BUTTON_SOUNDS = __SOUNDS__;
 const TRACKER_URL = __TRACKER__;
 const GAME_NAME = __GAME__;
 const TL_KEY = 'tw6_timeline';
+const DONE_KEY = 'tw6_done';   // routes this student has finished on this device: {studentId: [routeId, ...]}
+function doneLoad(){ try{ return JSON.parse(localStorage.getItem(DONE_KEY))||{}; }catch(e){ return {}; } }
+function doneKey(){ return (identity&&identity.studentId)||'anon'; }
+function isDone(rid){ const d=doneLoad(); return !!(d[doneKey()]&&d[doneKey()].indexOf(rid)>=0); }
+function markDone(rid){ const d=doneLoad(); const k=doneKey(); d[k]=d[k]||[]; if(d[k].indexOf(rid)<0){ d[k].push(rid); try{ localStorage.setItem(DONE_KEY,JSON.stringify(d)); }catch(e){} } }
 
 // ---------------- audio: WebAudio anchor SFX (no files) + V's sting ----------------
 let actx=null;
@@ -225,17 +231,19 @@ function render(id){
   el.querySelectorAll('.btn').forEach(bt=>bt.addEventListener('click',()=>choose(s,parseInt(bt.dataset.i))));
   setTimeout(()=>el.classList.add('active'),40);   // timer, not rAF: a background tab never fires rAF, and the slide must still appear when the tab is shown
   const lines=el.querySelectorAll('.line'), bb=el.querySelector('.buttons');
-  const fast=(s.type==='intro'||s.type==='review'||s.type==='end');
+  const unlocked=isDone(ROUTE.id);   // finished this life once: replays reveal at once and may skip
+  const fast=unlocked||(s.type==='intro'||s.type==='review'||s.type==='end');
   const speed=Math.pow(0.7, Math.floor(restarts/2));   // every 2 game-overs the reveal runs 30% faster (they have read these slides), floor 500 ms a line
   const step=fast?350:Math.max(500, Math.round(1900*speed));
   lines.forEach((l,i)=>later(()=>l.classList.add('on'),(i+1)*step));
-  later(()=>{ if(bb) bb.classList.add('on'); }, lines.length*step+Math.max(400, Math.round((s.type==='decision'?2600:1400)*speed)));
+  later(()=>{ if(bb) bb.classList.add('on'); }, lines.length*step+(unlocked?300:Math.max(400, Math.round((s.type==='decision'?2600:1400)*speed))));
+  const sk=document.getElementById('skip'); if(sk) sk.style.display=unlocked?'block':'none';
   if(s.sfx&&SFX[s.sfx]) later(()=>{ try{SFX[s.sfx]();}catch(e){} },500);
   if(s.tick) later(()=>tlLight(s.tick),900);
   if(s.type==='gameover'){ if(music&&!music.paused) music.pause(); later(()=>playData(BUTTON_SOUNDS.gameover,.5),300); }
   else if(music&&music.paused&&music.currentTime>0){ music.volume=.22; music.play().catch(()=>{}); }
   if(s.type==='decision') lastDecision=s.id;
-  if(s.type==='review'&&!sent){ sent=true; postTracker(); }
+  if(s.type==='review'&&!sent){ sent=true; postTracker(); markDone(ROUTE.id); }
   cur=s.id;
 }
 function choose(s,i){
@@ -283,6 +291,7 @@ function clockIn(){
   go.onclick=()=>{ identity={period:p.value,firstName:f.value.trim(),lastName:l.value.trim(),studentId:sid.value.trim()}; try{ localStorage.setItem(ID_KEY,JSON.stringify(identity)); }catch(e){} w.remove(); musicOn(); };
 }
 window.ACETracker={ clearIdentity(){ try{ localStorage.removeItem(ID_KEY);}catch(e){} }, clearTimeline(){ try{ localStorage.removeItem(TL_KEY);}catch(e){} } };
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='skip'){ clearTimers(); document.querySelectorAll('.slide.active .line').forEach(l=>l.classList.add('on')); const b=document.querySelector('.slide.active .buttons'); if(b) b.classList.add('on'); } });
 // ---------------- boot ----------------
 function tf(){ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
 document.addEventListener('keydown',e=>{ if(e.key==='f'||e.key==='F') tf(); });
@@ -302,6 +311,7 @@ __SCENECSS__
 <body>
 <a id="home" href="index.html?back=1">&#8592; Hub</a>
 <button id="fsb" onclick="tf()">&#x26F6; Fullscreen</button>
+<button class="skip" id="skip" style="display:none" title="You have finished this life once, so replays can skip">replay: skip &#9654;</button>
 <div id="game"></div>
 <div id="tl"></div>
 <audio id="bg" loop preload="auto"><source src="__MUSIC__" type="audio/mpeg"></audio>
