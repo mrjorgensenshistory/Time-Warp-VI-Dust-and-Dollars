@@ -158,9 +158,10 @@ function render(id){
   setTimeout(()=>el.classList.add('active'),40);   // timer, not rAF: a background tab never fires rAF, and the slide must still appear when the tab is shown
   const lines=el.querySelectorAll('.line'), bb=el.querySelector('.buttons');
   const fast=(s.type==='intro'||s.type==='review'||s.type==='end');
-  const step=fast?350:1900;
+  const speed=Math.pow(0.7, Math.floor(restarts/2));   // every 2 game-overs the reveal runs 30% faster (they have read these slides), floor 500 ms a line
+  const step=fast?350:Math.max(500, Math.round(1900*speed));
   lines.forEach((l,i)=>later(()=>l.classList.add('on'),(i+1)*step));
-  later(()=>{ if(bb) bb.classList.add('on'); }, lines.length*step+(s.type==='decision'?2600:1400));
+  later(()=>{ if(bb) bb.classList.add('on'); }, lines.length*step+Math.max(400, Math.round((s.type==='decision'?2600:1400)*speed)));
   if(s.sfx&&SFX[s.sfx]) later(()=>{ try{SFX[s.sfx]();}catch(e){} },500);
   if(s.tick) later(()=>tlLight(s.tick),900);
   if(s.type==='gameover'){ if(music&&!music.paused) music.pause(); later(()=>playData(BUTTON_SOUNDS.gameover,.5),300); }
