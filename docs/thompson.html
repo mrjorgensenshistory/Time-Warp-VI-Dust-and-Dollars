@@ -42,9 +42,10 @@ html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New 
 #game { position:fixed; top:13vh; left:0; width:100vw; height:87vh; overflow:hidden; }
 .slide { display:none; position:absolute; inset:0; opacity:0; transition:opacity .6s ease; }
 .slide.active { display:flex; flex-direction:column; opacity:1; }
-.slide-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; filter:sepia(.25) contrast(1.05); }
+.slide-bg { position:absolute; inset:0; background-size:cover; background-position:center; z-index:0; filter:sepia(.25) contrast(1.05); transform:scale(1.07); }
 .slide-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg, rgba(8,6,3,.82) 0%, rgba(8,6,3,.55) 55%, rgba(8,6,3,.35) 100%); }
-.slide-content { position:relative; z-index:1; padding:2.4vh 3vw; flex:1; display:flex; flex-direction:column; max-width:100%; }
+.slide-content { position:relative; z-index:1; padding:2.4vh 3vw 0; flex:1; display:flex; flex-direction:column; max-width:100%; min-height:0; }
+.text-wrap { flex:1; min-height:0; overflow-y:auto; padding-bottom:1vh; scrollbar-width:thin; scrollbar-color:#6b5728 transparent; }
 .slide-date { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; color:#E8B547; font-size:clamp(.8rem,2vh,1.15rem); margin-bottom:.4vh; opacity:.9; }
 .slide-title { font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.4rem,4.2vh,2.6rem); line-height:1.05; margin-bottom:1.2vh; color:#fff4dc; text-shadow:2px 2px 0 #000, 0 0 18px rgba(0,0,0,.8); }
 .text-box { max-width:56%; font-size:clamp(.82rem,2.05vh,1.12rem); line-height:1.5; color:#f3ead6; text-shadow:0 1px 3px #000, 0 0 10px #000; }
@@ -52,10 +53,11 @@ html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New 
 .text-line i { color:#f6d990; }
 .reveal-hidden { opacity:0 !important; transform:translateY(8px); transition:opacity .45s ease, transform .45s ease; }
 .reveal-hidden.revealed { opacity:1 !important; transform:translateY(0); }
-.photo { position:absolute; right:2.5vw; top:3vh; max-width:38vw; max-height:62vh; z-index:2; text-align:right; }
-.photo img { max-width:100%; max-height:58vh; border:3px solid #3a2d14; box-shadow:0 8px 30px rgba(0,0,0,.7); filter:sepia(.15) contrast(1.04); display:inline-block; }
-.photo .cap { font-family:Arial, sans-serif; font-size:clamp(.55rem,1.3vh,.72rem); color:#9c8a5e; margin-top:.5vh; line-height:1.3; max-width:38vw; }
-.buttons { position:absolute; bottom:3vh; left:0; right:0; display:flex; justify-content:center; gap:1.4vw; z-index:3; padding:0 3vw; flex-wrap:wrap; }
+.photo { position:absolute; right:2.5vw; top:3vh; width:38vw; max-height:56vh; z-index:2; text-align:right; pointer-events:none; }
+.photo img { max-width:100%; max-height:50vh; border:3px solid #3a2d14; box-shadow:0 8px 30px rgba(0,0,0,.7); filter:sepia(.15) contrast(1.04); display:inline-block; }
+.photo .cap { font-family:Arial, sans-serif; font-size:clamp(.55rem,1.3vh,.72rem); color:#9c8a5e; margin-top:.5vh; line-height:1.3; width:100%; }
+.buttons { position:relative; flex:none; display:flex; justify-content:center; align-items:stretch; gap:1.4vw; z-index:3; padding:1.4vh 3vw 2.4vh; flex-wrap:wrap;
+  background:linear-gradient(180deg, rgba(8,6,3,0) 0%, rgba(8,6,3,.78) 35%, rgba(8,6,3,.92) 100%); }
 .btn { background:rgba(245,233,200,.9); color:#1b1408; border:2px solid #3a2d14; border-radius:6px; padding:1.4vh 2vw; font-family:'Bangers', Impact, sans-serif;
   letter-spacing:1px; font-size:clamp(.8rem,2vh,1.1rem); cursor:pointer; min-width:12vw; max-width:30vw; text-align:center; line-height:1.15;
   box-shadow:0 4px 0 #6b5728, 0 8px 18px rgba(0,0,0,.5); transition:transform .12s, box-shadow .12s; }
@@ -70,7 +72,7 @@ html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New 
 
 /* game over: plain card, no photo, no narrator */
 .gameover-slide .slide-bg { filter:none; }
-.gameover-slide .slide-content { align-items:center; justify-content:center; }
+.gameover-slide .text-wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .gameover-slide .slide-title { color:#ff6a4a; font-size:clamp(2rem,6vh,3.6rem); text-align:center; animation:shake .5s ease; }
 .gameover-slide .text-box { max-width:60%; text-align:center; background:rgba(0,0,0,.55); border:2px solid #5a2a1a; border-radius:8px; padding:2vh 2vw; font-family:'Courier New', monospace; color:#ffd9cc; }
 .gameover-slide .btn { border-color:#ff6a4a; color:#8a1f0e; }
@@ -83,6 +85,7 @@ html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New 
 /* review */
 .review-slide .slide-content { padding:1.6vh 3vw; }
 .review-slide .slide-title { color:#E8B547; font-size:clamp(1.4rem,4vh,2.4rem); margin-bottom:.6vh; }
+.review-slide .text-wrap { display:flex; flex-direction:column; overflow:hidden; }
 .rv-grid { display:grid; grid-template-columns:1fr 1fr; gap:2vw; flex:1; min-height:0; }
 .rv-tl { position:relative; background:rgba(0,0,0,.45); border:1px solid #3a2d14; border-radius:8px; padding:1.4vh 1.2vw 1vh 9vw; }
 .rv-tl .tl-years { left:9vw; right:1.2vw; top:.8vh; }
@@ -103,11 +106,11 @@ html, body { background:#0b0905; color:#f1e8d2; font-family:Georgia, 'Times New 
 .rv-list td.s { text-align:right; white-space:nowrap; color:#f6d990; }
 .rv-score { margin-top:1vh; font-family:'Bangers', Impact, sans-serif; letter-spacing:2px; font-size:clamp(1.1rem,3vh,1.7rem); color:#fff4dc; }
 .rv-score span { color:#E8B547; }
-.review-slide .buttons { bottom:1.6vh; }
+.review-slide .buttons { padding-top:.8vh; padding-bottom:1.4vh; }
 
-#fullscreen-btn { position:fixed; top:.6vh; right:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; }
+#fullscreen-btn { position:fixed; bottom:.6vh; right:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; }
 #fullscreen-btn:hover { opacity:1; }
-#home-btn { position:fixed; top:.6vh; left:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; text-decoration:none; }
+#home-btn { position:fixed; bottom:.6vh; left:.8vw; z-index:999; background:rgba(0,0,0,.6); color:#cdb98a; border:1px solid rgba(255,255,255,.25); border-radius:5px; padding:.4vh .8vw; font-size:.72rem; cursor:pointer; opacity:.6; font-family:Arial, sans-serif; text-decoration:none; }
 #home-btn:hover { opacity:1; }
 </style>
 </head>
@@ -205,17 +208,17 @@ function goToSlide(id){
   let html = '';
   if(slide.bg && slide.type !== 'gameover') html += '<div class="slide-bg" style="background-image:url(' + slide.bg + ')"></div>';
   else html += '<div class="slide-bg" style="background:' + (slide.type==='gameover' ? '#0a0604' : '#0b0905') + '"></div>';
-  html += '<div class="slide-content">';
+  html += '<div class="slide-content"><div class="text-wrap">';
   if(slide.when && slide.type !== 'gameover') html += '<div class="slide-date">' + esc(slide.when) + '</div>';
   if(slide.title) html += '<div class="slide-title">' + slide.title + '</div>';
   if(slide.type === 'review'){ html += reviewHTML(); }
   else if(slide.body && slide.body.length){ html += '<div class="text-box">'; slide.body.forEach((line, i) => { html += '<div class="text-line reveal-hidden">' + line + '</div>'; }); html += '</div>'; }
   html += '</div>';
-  if(slide.img && slide.type !== 'gameover'){ const c = CREDITS[slide.img_key] || ''; html += '<div class="photo reveal-hidden"><img loading="lazy" src="' + slide.img + '" alt="">' + (c ? '<div class="cap">' + esc(c) + '</div>' : '') + '</div>'; }
   html += '<div class="buttons reveal-hidden">';
   const btns = slide.type === 'decision' ? shuffle(slide.buttons.slice()) : slide.buttons;
   btns.forEach((b, i) => { if(b.target){ html += '<button class="btn" data-i="' + slide.buttons.indexOf(b) + '">' + b.text + '</button>'; } });
-  html += '</div>';
+  html += '</div></div>';
+  if(slide.img && slide.type !== 'gameover'){ const c = CREDITS[slide.img_key] || ''; html += '<div class="photo reveal-hidden"><img loading="lazy" src="' + slide.img + '" alt="">' + (c ? '<div class="cap">' + esc(c) + '</div>' : '') + '</div>'; }
   el.innerHTML = html;
   el.querySelectorAll('.buttons .btn').forEach(bt => bt.addEventListener('click', () => choose(slide.id, slide.buttons[parseInt(bt.dataset.i,10)])));
   document.getElementById('game').appendChild(el);
